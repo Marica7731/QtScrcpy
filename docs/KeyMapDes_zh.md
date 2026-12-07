@@ -14,7 +14,7 @@
     或者鼠标左键单击时控制台会输出此时的pos，直接使用这个pos即可
     ![](image/debug-keymap-pos.png)
 
-- 按键映射中的按键码是用Qt的枚举表示的，详细说明可以[参考Qt文档]( https://doc.qt.io/qt-5/qt.html )(搜索 The key names used by Qt. 可以快速定位)。
+- 按键映射中的按键码是用Qt的枚举表示的，详细说明可以[参考Qt文档]( https://doc.qt.io/qt-5/qt.html )(搜索 The key names used by Qt. 可以快速定位)。F13–F24 可在自定义映射中写为 `Key_F13` 至 `Key_F24`；普通镜像模式会将它们发送为 Android 键码 326–337，该组键码由 Android API 36 正式定义。
 - 开发人员选项中打开如下两个设置，可以方便的观察触摸点的坐标：
 ![](image/显示指针位置.jpg)
 

@@ -15,6 +15,7 @@ Taking the upper left corner of the screen as the origin, the position of the pi
     ![](image/debug-keymap-pos.png)
 
 -The key codes in the key map are represented by Qt enumerations, detailed description can be [refer to Qt documentation](https://doc.qt.io/qt-5/qt.html) (search for The key names used by Qt. can be quickly located).
+-Function keys F13-F24 are supported as `Key_F13` through `Key_F24` in custom key maps. In normal mirroring mode they are sent as Android keycodes 326-337; Android officially defines these keycodes from API level 36.
 -Open the following two settings in the developer options, you can easily observe the coordinates of the touch point:
 ![](image/display pointer position.jpg)
 
