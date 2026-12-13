@@ -63,6 +63,12 @@ if /i "%2"=="x64" (
     set qt_cmake_path=%ENV_QT_PATH%\msvc2019_64\lib\cmake\Qt5
 )
 
+if defined ENV_VCVARSALL call "%ENV_VCVARSALL%" %cpu_mode%
+if errorlevel 1 (
+    echo "Visual Studio build environment initialization failed"
+    goto return
+)
+
 :: Keep the runner's system and MSVC runtime paths while making Qt DLLs
 :: available to CTest executables located outside Qt's bin directory.
 set "qt_bin_path="
