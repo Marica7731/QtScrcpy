@@ -59,6 +59,17 @@ jobs:
         with:
           fetch-depth: 0
           submodules: 'recursive'
+      - name: Compile translations
+        shell: pwsh
+        env:
+          ENV_QT_PATH: ${{ env.qt-install-path }}
+        run: |
+          $lrelease = Join-Path $env:ENV_QT_PATH 'msvc2019_64/bin/lrelease.exe'
+          Get-ChildItem -LiteralPath 'QtScrcpy/res/i18n' -Filter '*.ts' | ForEach-Object {
+            $qm = [IO.Path]::ChangeExtension($_.FullName, '.qm')
+            & $lrelease $_.FullName '-qm' $qm
+            if ($LASTEXITCODE -ne 0) { throw "lrelease failed for $($_.Name): $LASTEXITCODE" }
+          }
       # 编译msvc
       - name: Build MSVC
         # shell介绍 https://help.github.com/en/actions/reference/workflow-syntax-for-github-actions#using-a-specific-shell
@@ -69,6 +80,28 @@ jobs:
         run: |
           call python ci\generate-version.py
           call "ci\win\build_for_win.bat" RelWithDebInfo ${{ matrix.msvc-arch }}
+      - name: Prepare QR device smoke tool
+        shell: pwsh
+        env:
+          ENV_QT_PATH: ${{ env.qt-install-path }}
+        run: |
+          $testExe = Join-Path $env:GITHUB_WORKSPACE 'ci/build_temp/QtScrcpy/qr-device-smoke/QtScrcpyQrTests.exe'
+          $deployDir = Join-Path $env:GITHUB_WORKSPACE 'ci/build/qr-device-smoke'
+          if (-not (Test-Path -LiteralPath $testExe)) { throw "QR test executable not found: $testExe" }
+          New-Item -ItemType Directory -Force -Path $deployDir | Out-Null
+          $qtDeploy = Join-Path $env:ENV_QT_PATH 'msvc2019_64/bin/windeployqt.exe'
+          & $qtDeploy --dir $deployDir --no-translations $testExe
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed with exit code $LASTEXITCODE" }
+          Copy-Item -LiteralPath $testExe -Destination $deployDir
+          $smokeZip = Join-Path $env:GITHUB_WORKSPACE 'ci/build/QtScrcpyQrDeviceSmoke.zip'
+          Compress-Archive -Path (Join-Path $deployDir '*') -DestinationPath $smokeZip -Force
+          Get-FileHash -LiteralPath $smokeZip -Algorithm SHA256
+      - name: Upload QR device smoke tool
+        uses: actions/upload-artifact@v4
+        with:
+          name: QtScrcpy-QR-device-smoke
+          path: ci\build\QtScrcpyQrDeviceSmoke.zip
+          retention-days: 2
       # 获取ref最后一个/后的内容
       - name: Get the version
         shell: bash

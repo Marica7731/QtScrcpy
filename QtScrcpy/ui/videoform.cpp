@@ -1,7 +1,11 @@
 // #include <QDesktopWidget>
 #include <QCoreApplication>
+#include <QApplication>
+#include <QClipboard>
+#include <QCursor>
 #include <QFileInfo>
 #include <QLabel>
+#include <QMimeData>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
@@ -11,6 +15,8 @@
 #include <QStyle>
 #include <QStyleOption>
 #include <QTimer>
+#include <QToolTip>
+#include <QPixmap>
 #include <QWindow>
 #include <QtWidgets/QHBoxLayout>
 
@@ -19,6 +25,7 @@
 #endif
 
 #include "config.h"
+#include "clipboardqraction.h"
 #include "iconhelper.h"
 #include "qyuvopenglwidget.h"
 #include "toolform.h"
@@ -506,6 +513,23 @@ void VideoForm::installShortcut()
     connect(shortcut, &QShortcut::activated, this, [this]() {
         auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
         if (!device) {
+            return;
+        }
+        const QMimeData *mimeData = QApplication::clipboard()->mimeData();
+        if (Config::getInstance().scanQrOnImagePaste() && mimeData && mimeData->hasImage()) {
+            const QVariant imageData = mimeData->imageData();
+            QImage image = qvariant_cast<QImage>(imageData);
+            if (image.isNull() && imageData.canConvert<QPixmap>()) {
+                image = qvariant_cast<QPixmap>(imageData).toImage();
+            }
+            if (!m_clipboardQrAction) {
+                m_clipboardQrAction = new ClipboardQrAction(this);
+                connect(m_clipboardQrAction, &ClipboardQrAction::finished, this,
+                        [this](bool, const QString &message) {
+                    QToolTip::showText(QCursor::pos(), message, this, QRect(), 4000);
+                });
+            }
+            m_clipboardQrAction->scanAndOpen(image, m_serial);
             return;
         }
         emit device->setDeviceClipboard();

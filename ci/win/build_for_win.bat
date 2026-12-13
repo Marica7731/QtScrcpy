@@ -86,7 +86,7 @@ if exist %temp_path% (
 md %temp_path%
 cd %temp_path%
 
-set cmake_params=-DCMAKE_PREFIX_PATH=%qt_cmake_path% -DCMAKE_BUILD_TYPE=%build_mode% -G "Visual Studio 17 2022" -A %cmake_vs_build_mode%
+set cmake_params=-DCMAKE_PREFIX_PATH=%qt_cmake_path% -DCMAKE_BUILD_TYPE=%build_mode% -DQT_SCRCPY_ENABLE_TESTS=ON -G "Visual Studio 17 2022" -A %cmake_vs_build_mode%
 echo cmake params: %cmake_params%
 
 cmake %cmake_params% ../..
@@ -98,6 +98,12 @@ if not %errorlevel%==0 (
 cmake --build . --config %build_mode% -j8
 if not %errorlevel%==0 (
     echo "cmake build failed"
+    goto return
+)
+
+ctest --test-dir . -C %build_mode% --output-on-failure --timeout 90
+if not %errorlevel%==0 (
+    echo "QR regression tests failed"
     goto return
 )
 

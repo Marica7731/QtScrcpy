@@ -125,6 +125,35 @@ endif()
 
 find_package(Qt${QT_DESIRED_VERSION} REQUIRED COMPONENTS ${qt_required_components})
 
+option(QT_SCRCPY_ENABLE_TESTS "Build the clipboard QR regression and device smoke tests" OFF)
+
+include(FetchContent)
+if(QT_SCRCPY_ENABLE_TESTS)
+    set(BUILD_WRITERS ON)
+else()
+    set(BUILD_WRITERS OFF)
+endif()
+set(BUILD_READERS ON)
+set(BUILD_EXAMPLES OFF)
+set(BUILD_BLACKBOX_TESTS OFF)
+set(BUILD_UNIT_TESTS OFF)
+set(BUILD_PYTHON_MODULE OFF)
+set(BUILD_SHARED_LIBS OFF)
+set(BUILD_DEPENDENCIES "LOCAL")
+FetchContent_Declare(zxing_cpp
+    URL https://codeload.github.com/zxing-cpp/zxing-cpp/tar.gz/refs/tags/v1.4.0
+    URL_HASH SHA256=126767bb56f8a1f25ae84d233db2e9b9be50d71f5776092d0e170ca0f0ed1862
+)
+FetchContent_MakeAvailable(zxing_cpp)
+unset(BUILD_WRITERS)
+unset(BUILD_READERS)
+unset(BUILD_EXAMPLES)
+unset(BUILD_BLACKBOX_TESTS)
+unset(BUILD_UNIT_TESTS)
+unset(BUILD_PYTHON_MODULE)
+unset(BUILD_SHARED_LIBS)
+unset(BUILD_DEPENDENCIES)
+
 set(LINK_LIBS
     Qt${QT_DESIRED_VERSION}::Widgets
     Qt${QT_DESIRED_VERSION}::Network
@@ -409,8 +438,53 @@ endif()
 
 add_subdirectory(QtScrcpyCore)
 
+add_library(QtScrcpyQr STATIC
+    ui/clipboardqraction.h
+    ui/clipboardqraction.cpp
+    ui/clipboardqrscanner.h
+    ui/clipboardqrscanner.cpp
+)
+target_include_directories(QtScrcpyQr PRIVATE ui)
+target_link_libraries(QtScrcpyQr
+    PUBLIC Qt${QT_DESIRED_VERSION}::Core Qt${QT_DESIRED_VERSION}::Gui QtScrcpyCore
+    PRIVATE ZXing
+)
+
 # Qt
 target_link_libraries(${PROJECT_NAME} PRIVATE
     ${LINK_LIBS}
     QtScrcpyCore
+    QtScrcpyQr
 )
+
+set(QC_ZXING_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/licenses/ZXing-C++-LICENSE.txt")
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${PROJECT_NAME}>/licenses"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${QC_ZXING_LICENSE}"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/licenses/ZXing-C++-LICENSE.txt"
+)
+
+if(QT_SCRCPY_ENABLE_TESTS)
+    enable_testing()
+    add_executable(QtScrcpyQrTests
+        tests/clipboard_qr_tests.cpp
+    )
+    target_link_libraries(QtScrcpyQrTests PRIVATE QtScrcpyQr ZXing Qt${QT_DESIRED_VERSION}::Core Qt${QT_DESIRED_VERSION}::Gui)
+    set_target_properties(QtScrcpyQrTests PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qr-device-smoke/$<0:>"
+    )
+    add_test(NAME QtScrcpyQrTests COMMAND QtScrcpyQrTests)
+
+    if(WIN32)
+        get_target_property(QC_QT_CORE_RELEASE Qt${QT_DESIRED_VERSION}::Core IMPORTED_LOCATION_RELEASE)
+        if(NOT QC_QT_CORE_RELEASE)
+            get_target_property(QC_QT_CORE_RELEASE Qt${QT_DESIRED_VERSION}::Core IMPORTED_LOCATION)
+        endif()
+        get_filename_component(QC_QT_BIN_DIR "${QC_QT_CORE_RELEASE}" DIRECTORY)
+        get_filename_component(QC_QT_ROOT_DIR "${QC_QT_BIN_DIR}" DIRECTORY)
+        set_tests_properties(QtScrcpyQrTests PROPERTIES
+            ENVIRONMENT "QT_PLUGIN_PATH=${QC_QT_ROOT_DIR}/plugins"
+        )
+    endif()
+endif()

@@ -14,6 +14,7 @@ namespace Ui
 
 class ToolForm;
 class FileHandler;
+class ClipboardQrAction;
 class QYUVOpenGLWidget;
 class QLabel;
 class MetalVideoWidget;
@@ -87,6 +88,7 @@ private:
     // ui
     Ui::videoForm *ui;
     QPointer<ToolForm> m_toolForm;
+    QPointer<ClipboardQrAction> m_clipboardQrAction;
     QPointer<QWidget> m_loadingWidget;
     QPointer<QYUVOpenGLWidget> m_videoWidget;
 

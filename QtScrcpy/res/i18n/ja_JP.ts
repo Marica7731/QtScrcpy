@@ -443,9 +443,24 @@
         <source>file does not exist</source>
         <translation>ファイルが存在しません</translation>
     </message>
+    <message><source>A QR image is already being processed</source><translation>QR画像を処理中です</translation></message>
+    <message><source>Clipboard image is too large or cannot be read</source><translation>クリップボードの画像が大きすぎるか、読み取れません</translation></message>
+    <message><source>No QR code found in the clipboard image</source><translation>クリップボード画像にQRコードが見つかりません</translation></message>
+    <message><source>More than one QR code found; use an image with one QR code</source><translation>複数のQRコードが見つかりました。1つだけ含む画像を使用してください</translation></message>
+    <message><source>No connected device is available</source><translation>接続済みのデバイスがありません</translation></message>
+    <message><source>Could not encode the QR image for the phone</source><translation>スマートフォン用のQR画像をエンコードできません</translation></message>
+    <message><source>The QR image is too large to send to the phone</source><translation>QR画像が大きすぎてスマートフォンに送信できません</translation></message>
+    <message><source>Could not verify the QR image saved on the phone</source><translation>スマートフォンに保存したQR画像を確認できません</translation></message>
+    <message><source>Opened on phone: %1</source><translation>スマートフォンで開きました: %1</translation></message>
+    <message><source>QR image saved to %1; open Gallery to scan it</source><translation>QR画像を%1に保存しました。ギャラリーで読み取ってください</translation></message>
+    <message><source>QR image was saved, but the Gallery refresh did not finish</source><translation>QR画像は保存されましたが、ギャラリーの更新が完了しませんでした</translation></message>
+    <message><source>Could not save the QR image to the phone</source><translation>QR画像をスマートフォンに保存できませんでした</translation></message>
+    <message><source>Saving the QR image to the phone timed out</source><translation>QR画像のスマートフォンへの保存がタイムアウトしました</translation></message>
 </context>
 <context>
     <name>Widget</name>
+    <message><source>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</source><translation>有効にすると、Ctrl+Vでクリップボード画像をローカルでスキャンします。リンクはスマートフォンで開き、その他のQRコードはPicturesに保存します。</translation></message>
+    <message><source>Scan QR codes from clipboard images with Ctrl+V</source><translation>Ctrl+Vでクリップボード画像のQRコードをスキャン</translation></message>
     <message>
         <source>Wireless</source>
         <translation>ワイヤレス</translation>

@@ -443,9 +443,24 @@
         <source>file does not exist</source>
         <translation>file does not exist</translation>
     </message>
+    <message><source>A QR image is already being processed</source><translation>A QR image is already being processed</translation></message>
+    <message><source>Clipboard image is too large or cannot be read</source><translation>Clipboard image is too large or cannot be read</translation></message>
+    <message><source>No QR code found in the clipboard image</source><translation>No QR code found in the clipboard image</translation></message>
+    <message><source>More than one QR code found; use an image with one QR code</source><translation>More than one QR code found; use an image with one QR code</translation></message>
+    <message><source>No connected device is available</source><translation>No connected device is available</translation></message>
+    <message><source>Could not encode the QR image for the phone</source><translation>Could not encode the QR image for the phone</translation></message>
+    <message><source>The QR image is too large to send to the phone</source><translation>The QR image is too large to send to the phone</translation></message>
+    <message><source>Could not verify the QR image saved on the phone</source><translation>Could not verify the QR image saved on the phone</translation></message>
+    <message><source>Opened on phone: %1</source><translation>Opened on phone: %1</translation></message>
+    <message><source>QR image saved to %1; open Gallery to scan it</source><translation>QR image saved to %1; open Gallery to scan it</translation></message>
+    <message><source>QR image was saved, but the Gallery refresh did not finish</source><translation>QR image was saved, but the Gallery refresh did not finish</translation></message>
+    <message><source>Could not save the QR image to the phone</source><translation>Could not save the QR image to the phone</translation></message>
+    <message><source>Saving the QR image to the phone timed out</source><translation>Saving the QR image to the phone timed out</translation></message>
 </context>
 <context>
     <name>Widget</name>
+    <message><source>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</source><translation>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</translation></message>
+    <message><source>Scan QR codes from clipboard images with Ctrl+V</source><translation>Scan QR codes from clipboard images with Ctrl+V</translation></message>
     <message>
         <source>Wireless</source>
         <translation>Wireless</translation>

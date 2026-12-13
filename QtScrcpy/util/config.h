@@ -75,6 +75,8 @@ public:
     // user data:common
     QString screenshotShortcut() const;
     void setScreenshotShortcut(const QString &shortcut);
+    bool scanQrOnImagePaste() const;
+    void setScanQrOnImagePaste(bool enabled);
     void setUserBootConfig(const UserBootConfig &config);
     UserBootConfig getUserBootConfig();
     void setTrayMessageShown(bool shown);

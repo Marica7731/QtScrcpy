@@ -545,6 +545,27 @@
            </layout>
           </widget>
          </item>
+        <item>
+         <widget class="QWidget" name="configWidgetQrPaste" native="true">
+          <layout class="QHBoxLayout" name="horizontalLayout_qrPaste">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <item>
+            <widget class="QCheckBox" name="scanQrOnImagePasteCheck">
+             <property name="toolTip">
+              <string>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</string>
+             </property>
+             <property name="text">
+              <string>Scan QR codes from clipboard images with Ctrl+V</string>
+             </property>
+            </widget>
+           </item>
+           <item><spacer name="horizontalSpacer_qrPaste"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+          </layout>
+         </widget>
+        </item>
          <item>
           <widget class="QWidget" name="configWidget6" native="true">
            <property name="sizePolicy">

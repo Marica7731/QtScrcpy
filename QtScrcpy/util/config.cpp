@@ -239,6 +239,20 @@ void Config::setScreenshotShortcut(const QString &shortcut)
     emit screenshotShortcutChanged(shortcut);
 }
 
+bool Config::scanQrOnImagePaste() const
+{
+    return m_userData->value(QStringLiteral("common/ScanQrOnImagePaste"), true).toBool();
+}
+
+void Config::setScanQrOnImagePaste(bool enabled)
+{
+    if (enabled == scanQrOnImagePaste()) {
+        return;
+    }
+    m_userData->setValue(QStringLiteral("common/ScanQrOnImagePaste"), enabled);
+    m_userData->sync();
+}
+
 void Config::setUserBootConfig(const UserBootConfig &config)
 {
     m_userData->beginGroup(GROUP_COMMON);

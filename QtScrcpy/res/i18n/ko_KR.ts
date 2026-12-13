@@ -443,9 +443,24 @@
         <source>file does not exist</source>
         <translation>파일이 존재하지 않습니다</translation>
     </message>
+    <message><source>A QR image is already being processed</source><translation>QR 이미지를 처리 중입니다</translation></message>
+    <message><source>Clipboard image is too large or cannot be read</source><translation>클립보드 이미지가 너무 크거나 읽을 수 없습니다</translation></message>
+    <message><source>No QR code found in the clipboard image</source><translation>클립보드 이미지에서 QR 코드를 찾지 못했습니다</translation></message>
+    <message><source>More than one QR code found; use an image with one QR code</source><translation>QR 코드가 여러 개 있습니다. 하나만 포함된 이미지를 사용하세요</translation></message>
+    <message><source>No connected device is available</source><translation>연결된 기기를 사용할 수 없습니다</translation></message>
+    <message><source>Could not encode the QR image for the phone</source><translation>휴대폰용 QR 이미지를 인코딩할 수 없습니다</translation></message>
+    <message><source>The QR image is too large to send to the phone</source><translation>QR 이미지가 너무 커서 휴대폰으로 보낼 수 없습니다</translation></message>
+    <message><source>Could not verify the QR image saved on the phone</source><translation>휴대폰에 저장된 QR 이미지를 확인할 수 없습니다</translation></message>
+    <message><source>Opened on phone: %1</source><translation>휴대폰에서 열었습니다: %1</translation></message>
+    <message><source>QR image saved to %1; open Gallery to scan it</source><translation>QR 이미지를 %1에 저장했습니다. 갤러리에서 스캔하세요</translation></message>
+    <message><source>QR image was saved, but the Gallery refresh did not finish</source><translation>QR 이미지는 저장했지만 갤러리 새로고침이 완료되지 않았습니다</translation></message>
+    <message><source>Could not save the QR image to the phone</source><translation>QR 이미지를 휴대폰에 저장하지 못했습니다</translation></message>
+    <message><source>Saving the QR image to the phone timed out</source><translation>휴대폰에 QR 이미지를 저장하는 시간이 초과되었습니다</translation></message>
 </context>
 <context>
     <name>Widget</name>
+    <message><source>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</source><translation>활성화하면 Ctrl+V가 클립보드 이미지를 로컬에서 스캔합니다. 링크는 휴대폰에서 열고 다른 QR 코드는 Pictures에 저장합니다.</translation></message>
+    <message><source>Scan QR codes from clipboard images with Ctrl+V</source><translation>Ctrl+V로 클립보드 이미지의 QR 코드 스캔</translation></message>
     <message>
         <source>Wireless</source>
         <translation>무선</translation>

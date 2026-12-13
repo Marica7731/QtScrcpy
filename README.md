@@ -222,7 +222,7 @@ Note: it is not necessary to keep your Android device connected via USB after yo
 
     - `Ctrl + c` copies the device clipboard to the computer clipboard;
     - `Ctrl + Shift + v` copies the computer clipboard to the device clipboard;
-    - `Ctrl + v` _pastes_ the computer clipboard as a sequence of text events (non-ASCII characters does not yet work).
+    - `Ctrl + v` pastes clipboard text as before. When the clipboard contains an image and **Scan QR codes from clipboard images with Ctrl+V** is enabled in settings (enabled by default), QR codes are decoded locally: links are opened on the connected phone, while other QR payloads are saved under `/sdcard/Pictures/QtScrcpy` for manual recognition in Gallery. Images without a QR code are reported and are not pasted as text.
 - Group control
 - Sync device speaker sound to the computer (based on [sndcpy](https://github.com/rom1v/sndcpy), Android 10+ only)
 

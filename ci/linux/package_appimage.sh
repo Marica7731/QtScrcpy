@@ -95,6 +95,10 @@ fi
 if [ -f "$output_path/sndcpy.apk" ]; then
     cp "$output_path/sndcpy.apk" "$appdir_path/usr/bin/"
 fi
+if [ -d "$output_path/licenses" ]; then
+    mkdir -p "$appdir_path/usr/share/licenses/QtScrcpy"
+    cp -r "$output_path/licenses/." "$appdir_path/usr/share/licenses/QtScrcpy/"
+fi
 
 if [ -d "$project_root/keymap" ]; then
     cp -r "$project_root/keymap" "$appdir_path/usr/share/"
