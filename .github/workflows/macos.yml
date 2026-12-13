@@ -66,9 +66,7 @@ jobs:
           ENV_QT_PATH: ${{ env.qt-install-path }}
         run: |
           python ci/generate-version.py
-          qt_arch_dir=clang_64
-          if [[ "${{ matrix.qt-ver }}" == "6.5.3" ]]; then qt_arch_dir=macos; fi
-          lrelease="$ENV_QT_PATH/$qt_arch_dir/bin/lrelease"
+          lrelease="$QT_ROOT_DIR/bin/lrelease"
           for catalog in QtScrcpy/res/i18n/*.ts; do
             "$lrelease" "$catalog" -qm "${catalog%.ts}.qm"
           done

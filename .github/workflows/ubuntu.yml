@@ -103,7 +103,7 @@ jobs:
         run: |
           python3 ci/generate-version.py
           for catalog in QtScrcpy/res/i18n/*.ts; do
-            "$ENV_QT_PATH/gcc_64/bin/lrelease" "$catalog" -qm "${catalog%.ts}.qm"
+            "$QT_ROOT_DIR/bin/lrelease" "$catalog" -qm "${catalog%.ts}.qm"
           done
           ci/linux/build_for_linux.sh "Release"
       - name: Get the version
