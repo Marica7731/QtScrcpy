@@ -458,6 +458,10 @@ target_link_libraries(QtScrcpyQr
     PUBLIC Qt${QT_DESIRED_VERSION}::Core Qt${QT_DESIRED_VERSION}::Gui QtScrcpyCore
     PRIVATE ZXing
 )
+if(MSVC)
+    # ZXing uses a C++17 attribute in a header while QtScrcpy remains C++11.
+    target_compile_options(QtScrcpyQr PRIVATE /wd5051)
+endif()
 
 # Qt
 target_link_libraries(${PROJECT_NAME} PRIVATE
