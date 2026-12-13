@@ -468,7 +468,7 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 if(QT_SCRCPY_ENABLE_TESTS)
     enable_testing()
     add_executable(QtScrcpyQrTests
-        tests/clipboard_qr_tests.cpp
+        ../tests/clipboard_qr_tests.cpp
     )
     target_link_libraries(QtScrcpyQrTests PRIVATE QtScrcpyQr ZXing Qt${QT_DESIRED_VERSION}::Core Qt${QT_DESIRED_VERSION}::Gui)
     set_target_properties(QtScrcpyQrTests PROPERTIES
