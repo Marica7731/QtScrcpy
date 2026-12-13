@@ -501,7 +501,7 @@ if(QT_SCRCPY_ENABLE_TESTS)
         get_filename_component(QC_QT_BIN_DIR "${QC_QT_CORE_RELEASE}" DIRECTORY)
         get_filename_component(QC_QT_ROOT_DIR "${QC_QT_BIN_DIR}" DIRECTORY)
         set_tests_properties(QtScrcpyQrTests PROPERTIES
-            ENVIRONMENT "QT_PLUGIN_PATH=${QC_QT_ROOT_DIR}/plugins"
+            ENVIRONMENT "QT_PLUGIN_PATH=${QC_QT_ROOT_DIR}/plugins;PATH=${QC_QT_BIN_DIR}"
         )
     endif()
 endif()
