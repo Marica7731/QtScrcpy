@@ -73,7 +73,6 @@ jobs:
           $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio/Installer/vswhere.exe'
           if (-not (Test-Path -LiteralPath $vswhere)) { throw "vswhere not found: $vswhere" }
           $installationPath = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1
-          if ($LASTEXITCODE -ne 0) { throw "vswhere failed with exit code $LASTEXITCODE" }
           if (-not $installationPath) { throw 'Visual Studio with C++ tools was not found' }
           $installationPath = $installationPath.Trim()
           $vcInstall = Join-Path $installationPath 'VC'
