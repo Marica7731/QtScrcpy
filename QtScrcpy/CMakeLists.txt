@@ -459,8 +459,13 @@ target_link_libraries(QtScrcpyQr
     PRIVATE ZXing
 )
 if(MSVC)
-    # ZXing headers use C++17 attributes and sprintf while QtScrcpy remains C++11.
+    # ZXing headers use newer attributes and sprintf while QtScrcpy remains C++11.
     target_compile_options(QtScrcpyQr PRIVATE /wd5051 /wd4996)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang")
+    target_compile_options(QtScrcpyQr PRIVATE
+        -Wno-error=c++14-attribute-extensions
+        -Wno-error=deprecated-declarations
+    )
 endif()
 
 # Qt
