@@ -65,10 +65,14 @@ if /i "%2"=="x64" (
 
 :: Keep the runner's system and MSVC runtime paths while making Qt DLLs
 :: available to CTest executables located outside Qt's bin directory.
-if /i "%cpu_mode%"=="x64" (
-    set qt_bin_path=%ENV_QT_PATH%\msvc2019_64\bin
-) else (
-    set qt_bin_path=%ENV_QT_PATH%\msvc2019\bin
+set "qt_bin_path="
+if defined QT_ROOT_DIR set "qt_bin_path=%QT_ROOT_DIR%\bin"
+if not exist "%qt_bin_path%" (
+    if /i "%cpu_mode%"=="x64" (
+        set qt_bin_path=%ENV_QT_PATH%\msvc2019_64\bin
+    ) else (
+        set qt_bin_path=%ENV_QT_PATH%\msvc2019\bin
+    )
 )
 if exist "%qt_bin_path%" (
     set "PATH=%qt_bin_path%;%PATH%"
