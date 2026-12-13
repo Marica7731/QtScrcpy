@@ -135,6 +135,17 @@ if not %errorlevel%==0 (
     goto return
 )
 
+set "msvc_crt_dir=%VCToolsRedistDir%x64\Microsoft.VC143.CRT"
+if not exist "%msvc_crt_dir%\vcruntime140.dll" (
+    echo "MSVC runtime files not found: %msvc_crt_dir%"
+    goto return
+)
+copy /y "%msvc_crt_dir%\*.dll" "%qr_test_dir%\" >nul
+if not %errorlevel%==0 (
+    echo "MSVC runtime deployment failed"
+    goto return
+)
+
 ctest --test-dir . -C %build_mode% --output-on-failure --timeout 90
 if not %errorlevel%==0 (
     echo "QR regression tests failed"
