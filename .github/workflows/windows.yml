@@ -86,7 +86,7 @@ jobs:
           if (-not (Test-Path -LiteralPath $testExe)) { throw "QR test executable not found: $testExe" }
           New-Item -ItemType Directory -Force -Path $deployDir | Out-Null
           $qtDeploy = Join-Path $env:QT_ROOT_DIR 'bin/windeployqt.exe'
-          & $qtDeploy --dir $deployDir --no-translations $testExe
+          & $qtDeploy --compiler-runtime --dir $deployDir --no-translations $testExe
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed with exit code $LASTEXITCODE" }
           Copy-Item -LiteralPath $testExe -Destination $deployDir
           $smokeZip = Join-Path $env:GITHUB_WORKSPACE 'ci/build/QtScrcpyQrDeviceSmoke.zip'

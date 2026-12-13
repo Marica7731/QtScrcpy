@@ -116,6 +116,19 @@ if not %errorlevel%==0 (
     goto return
 )
 
+set "qr_test_dir=%temp_path%\QtScrcpy\qr-device-smoke"
+set "qr_test_exe=%qr_test_dir%\QtScrcpyQrTests.exe"
+set "qt_deploy=%qt_bin_path%\windeployqt.exe"
+if not exist "%qt_deploy%" (
+    echo "windeployqt not found: %qt_deploy%"
+    goto return
+)
+"%qt_deploy%" --compiler-runtime --no-translations --dir "%qr_test_dir%" "%qr_test_exe%"
+if not %errorlevel%==0 (
+    echo "QR test runtime deployment failed"
+    goto return
+)
+
 ctest --test-dir . -C %build_mode% --output-on-failure --timeout 90
 if not %errorlevel%==0 (
     echo "QR regression tests failed"
