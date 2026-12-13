@@ -507,7 +507,7 @@ if(QT_SCRCPY_ENABLE_TESTS)
         endif()
         message(STATUS "[QtScrcpy] QR test Qt bin: ${QC_QT_BIN_DIR}")
         set_tests_properties(QtScrcpyQrTests PROPERTIES
-            ENVIRONMENT "QT_PLUGIN_PATH=${QC_QT_ROOT_DIR}/plugins;PATH=${QC_QT_BIN_DIR}"
+            ENVIRONMENT "QT_PLUGIN_PATH=${QC_QT_ROOT_DIR}/plugins"
         )
     endif()
 endif()
