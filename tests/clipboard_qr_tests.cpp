@@ -168,7 +168,9 @@ int runTests()
     ok &= require(textResult.status == ClipboardQrScanner::Status::Found &&
                       textResult.payload == QStringLiteral("employee-login:abcd-1234"),
                   "decodes a non-URL QR code");
-    ok &= require(ClipboardQrScanner::decode(QImage(400, 300, QImage::Format_RGB32)).status ==
+    QImage noQrImage(400, 300, QImage::Format_RGB32);
+    noQrImage.fill(Qt::white);
+    ok &= require(ClipboardQrScanner::decode(noQrImage).status ==
                       ClipboardQrScanner::Status::NotFound,
                   "reports an image without a QR code");
     ok &= require(ClipboardQrScanner::decode(twoQrImage()).status == ClipboardQrScanner::Status::Ambiguous,
