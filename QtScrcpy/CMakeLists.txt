@@ -145,6 +145,15 @@ FetchContent_Declare(zxing_cpp
     URL_HASH SHA256=126767bb56f8a1f25ae84d233db2e9b9be50d71f5776092d0e170ca0f0ed1862
 )
 FetchContent_MakeAvailable(zxing_cpp)
+# The project treats its own warnings as errors. Keep the same rule for QtScrcpy,
+# but do not let warnings in this pinned third-party dependency block builds.
+if(TARGET ZXing)
+    if(MSVC)
+        target_compile_options(ZXing PRIVATE /W0 /WX-)
+    else()
+        target_compile_options(ZXing PRIVATE -Wno-error)
+    endif()
+endif()
 unset(BUILD_WRITERS)
 unset(BUILD_READERS)
 unset(BUILD_EXAMPLES)
