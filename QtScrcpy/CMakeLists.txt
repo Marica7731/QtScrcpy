@@ -484,7 +484,6 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 )
 
 if(QT_SCRCPY_ENABLE_TESTS)
-    enable_testing()
     add_executable(QtScrcpyQrTests
         ../tests/clipboard_qr_tests.cpp
     )
