@@ -459,8 +459,8 @@ target_link_libraries(QtScrcpyQr
     PRIVATE ZXing
 )
 if(MSVC)
-    # ZXing uses a C++17 attribute in a header while QtScrcpy remains C++11.
-    target_compile_options(QtScrcpyQr PRIVATE /wd5051)
+    # ZXing headers use C++17 attributes and sprintf while QtScrcpy remains C++11.
+    target_compile_options(QtScrcpyQr PRIVATE /wd5051 /wd4996)
 endif()
 
 # Qt
