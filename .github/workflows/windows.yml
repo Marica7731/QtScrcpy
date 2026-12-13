@@ -30,8 +30,6 @@ jobs:
     # 使用表达式语法${{}}访问上下文 https://help.github.com/en/actions/reference/context-and-expression-syntax-for-github-actions
     env:
       target-name: QtScrcpy
-      vcvarsall-path: 'C:\Program Files (x86)\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvarsall.bat'
-      vcinstall-path: 'C:\Program Files (x86)\Microsoft Visual Studio\2022\Enterprise\VC'
       qt-install-path: ${{ github.workspace }}/${{ matrix.qt-ver }}
       plantform-des: win
     # 步骤
@@ -68,14 +66,29 @@ jobs:
             & $lrelease $_.FullName '-qm' $qm
             if ($LASTEXITCODE -ne 0) { throw "lrelease failed for $($_.Name): $LASTEXITCODE" }
           }
+      - name: Resolve Visual Studio toolchain
+        shell: pwsh
+        run: |
+          $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+          $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio/Installer/vswhere.exe'
+          if (-not (Test-Path -LiteralPath $vswhere)) { throw "vswhere not found: $vswhere" }
+          $installationPath = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1
+          if ($LASTEXITCODE -ne 0) { throw "vswhere failed with exit code $LASTEXITCODE" }
+          if (-not $installationPath) { throw 'Visual Studio with C++ tools was not found' }
+          $installationPath = $installationPath.Trim()
+          $vcInstall = Join-Path $installationPath 'VC'
+          $vcvarsall = Join-Path $vcInstall 'Auxiliary/Build/vcvarsall.bat'
+          if (-not (Test-Path -LiteralPath $vcvarsall)) { throw "vcvarsall not found: $vcvarsall" }
+          Write-Host "Resolved Visual Studio: $installationPath"
+          "ENV_VCVARSALL=$vcvarsall" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VCINSTALLDIR=$vcInstall" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ENV_VCINSTALL=$vcInstall" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       # 编译msvc
       - name: Build MSVC
         # shell介绍 https://help.github.com/en/actions/reference/workflow-syntax-for-github-actions#using-a-specific-shell
         shell: cmd
         env:
-          ENV_VCVARSALL: ${{ env.vcvarsall-path }}
           ENV_QT_PATH: ${{ env.qt-install-path }}
-          VCINSTALLDIR: ${{ env.vcinstall-path }}
         run: |
           call python ci\generate-version.py
           call "ci\win\build_for_win.bat" RelWithDebInfo ${{ matrix.msvc-arch }}
@@ -109,8 +122,6 @@ jobs:
       - name: Package
         id: package
         env:
-          ENV_VCVARSALL: ${{ env.vcvarsall-path }}
-          ENV_VCINSTALL: ${{ env.vcinstall-path }}
           ENV_QT_PATH: ${{ env.qt-install-path }}
           publish_name: ${{ env.target-name }}-${{ env.plantform-des }}-${{ matrix.msvc-arch }}-${{ steps.get-version.outputs.version }}
         run: |
