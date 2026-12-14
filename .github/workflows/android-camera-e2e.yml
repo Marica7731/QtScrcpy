@@ -88,6 +88,12 @@ jobs:
         run: |
           set -euo pipefail
           "$ANDROID_HOME/platform-tools/adb" start-server
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod 666 /dev/kvm
+          else
+            echo "KVM device is unavailable on this runner" >&2
+            exit 1
+          fi
           "$ANDROID_HOME/emulator/emulator" -accel-check
           "$ANDROID_HOME/emulator/emulator" \
             -avd qtscrcpy-camera-e2e \
