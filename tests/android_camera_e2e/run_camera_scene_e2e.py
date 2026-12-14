@@ -145,6 +145,10 @@ def scene_transitions(frames, threshold=8.0):
     return transitions
 
 
+def mean_luma_difference(first, second):
+    return sum(abs(a - b) for a, b in zip(first, second)) / GRID_BYTES
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--adb", required=True)
@@ -242,8 +246,11 @@ def main():
         if len(baseline) < 10 or len(video_frames) < 10:
             raise RuntimeError(f"too few Camera2 frames: baseline={len(baseline)}, video={len(video_frames)}")
         before = median_frame(baseline)
-        during = median_frame(video_frames)
-        mean_abs_delta = sum(abs(a - b) for a, b in zip(before, during)) / GRID_BYTES
+        # Compare each frame: a median of a moving scene can resemble the baseline
+        # even when individual frames visibly change.
+        frame_deltas = [mean_luma_difference(before, frame) for frame in video_frames]
+        mean_abs_delta = statistics.median(frame_deltas)
+        different_frames = sum(delta >= 8.0 for delta in frame_deltas)
         video_unique = len(set(video_frames))
         visible_transitions = scene_transitions(video_frames)
         result.update({
@@ -251,9 +258,10 @@ def main():
             "video_camera_frames": len(video_frames),
             "video_distinct_camera_samples": video_unique,
             "video_visible_transitions": visible_transitions,
+            "video_frames_different_from_baseline": different_frames,
             "mean_luma_delta_from_static_baseline": round(mean_abs_delta, 3),
         })
-        if mean_abs_delta < 8.0:
+        if different_frames < max(10, len(video_frames) // 5):
             raise RuntimeError(f"camera feed did not visibly change with video (mean luma delta {mean_abs_delta:.3f})")
         if visible_transitions < 3:
             raise RuntimeError(f"camera feed did not show continuous video ({visible_transitions} visible transitions)")

@@ -16,6 +16,7 @@ class ProbeCsvTests(unittest.TestCase):
         bright = bytes([200]) * RUNNER.GRID_BYTES
         self.assertEqual(RUNNER.scene_transitions([dark, noise, dark]), 0)
         self.assertEqual(RUNNER.scene_transitions([dark, bright, noise, bright]), 3)
+        self.assertEqual(RUNNER.mean_luma_difference(dark, noise), 2.0)
 
     def test_ready_frames_and_markers_are_parsed(self):
         import base64
