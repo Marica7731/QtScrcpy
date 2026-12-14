@@ -37,5 +37,15 @@ class ProbeCsvTests(unittest.TestCase):
         self.assertGreaterEqual(sum(kind == "F" for kind, _, _ in rows), 10)
 
 
+class AdbDeviceListTests(unittest.TestCase):
+    def test_ready_device_with_aligned_columns_is_detected(self):
+        output = "List of devices attached\nemulator-5554          device product:sdk model:avd\n"
+        self.assertTrue(RUNNER.adb_device_ready(output))
+
+    def test_offline_or_unauthorized_device_is_not_ready(self):
+        output = "List of devices attached\nemulator-5554 offline\nother unauthorized\n"
+        self.assertFalse(RUNNER.adb_device_ready(output))
+
+
 if __name__ == "__main__":
     unittest.main()

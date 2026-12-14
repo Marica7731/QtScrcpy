@@ -29,6 +29,14 @@ def run(command, timeout=30, check=True):
     return result
 
 
+def adb_device_ready(devices_output, serial=SERIAL):
+    for line in devices_output.splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[0] == serial and fields[1] == "device":
+            return True
+    return False
+
+
 def png_chunk(kind, data):
     return (
         struct.pack(">I", len(data))
@@ -147,7 +155,7 @@ def main():
 
     try:
         devices = run([adb, "devices", "-l"], timeout=20).stdout
-        if f"{SERIAL} device" not in devices:
+        if not adb_device_ready(devices):
             raise RuntimeError(f"AVD serial not ready: {devices}")
         qemu = run([adb, "-s", SERIAL, "shell", "getprop", "ro.kernel.qemu"], timeout=20).stdout.strip()
         if qemu != "1":
