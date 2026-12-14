@@ -272,6 +272,12 @@ int runTests()
         }
 
         const QList<QJsonObject> videoCalls = readCalls(fakeAdbLog);
+        if (!videoResult.completed || !videoResult.success || videoCalls.isEmpty()) {
+            std::cerr << "Video playback diagnostic: completed=" << videoResult.completed
+                      << ", success=" << videoResult.success
+                      << ", message=" << videoResult.message.toUtf8().constData()
+                      << ", fake adb calls=" << videoCalls.size() << std::endl;
+        }
         int videoSceneCalls = 0;
         int videoPositionCalls = 0;
         QSet<QString> frameHashes;
