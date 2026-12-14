@@ -429,7 +429,7 @@ void VideoFrameDecoder::decodeNextFrame()
             }
 
             uint8_t *destinationData[4] = {image.bits(), nullptr, nullptr, nullptr};
-            int destinationLinesize[4] = {image.bytesPerLine(), 0, 0, 0};
+            int destinationLinesize[4] = {static_cast<int>(image.bytesPerLine()), 0, 0, 0};
             const int rows = sws_scale(m_state->scaler,
                                        m_state->frame->data,
                                        m_state->frame->linesize,

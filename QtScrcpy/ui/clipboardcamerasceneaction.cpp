@@ -325,8 +325,8 @@ void ClipboardCameraSceneAction::cleanupSceneFiles()
     if (m_sceneFiles.isEmpty()) {
         m_sceneCleanup.stop();
     } else {
-        const int delay = static_cast<int>(qBound<qint64>(100, m_sceneFiles.first().expiresAt - now,
-                                                          SCENE_FILE_LIFETIME_MS));
+        const int delay = static_cast<int>(qBound<qint64>(qint64(100), m_sceneFiles.first().expiresAt - now,
+                                                          qint64(SCENE_FILE_LIFETIME_MS)));
         m_sceneCleanup.start(delay);
     }
 }
@@ -341,7 +341,7 @@ void ClipboardCameraSceneAction::scheduleNextVideoFrame()
     // Keep files available to the asynchronous renderer without growing disk usage indefinitely.
     if (!m_sceneFiles.isEmpty() && (m_sceneFiles.size() >= MAX_RETAINED_SCENE_FILES ||
         m_sceneBytes >= MAX_RETAINED_SCENE_BYTES - MAX_IMAGE_BYTES)) {
-        remainingMs = qMax(remainingMs, static_cast<int>(qMax<qint64>(100, m_sceneFiles.first().expiresAt - m_sceneClock.elapsed())));
+        remainingMs = qMax(remainingMs, static_cast<int>(qMax<qint64>(qint64(100), m_sceneFiles.first().expiresAt - m_sceneClock.elapsed())));
     }
     m_nextVideoFrame.start(remainingMs);
 }
