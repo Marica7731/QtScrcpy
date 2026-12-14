@@ -30,7 +30,7 @@ jobs:
           - qt-ver: 6.5.3
             qt-arch-install: arm64
             build-arch: arm64
-            runs-on: macos-14
+            runs-on: macos-15
     env:
       target-name: QtScrcpy
       qt-install-path: ${{ github.workspace }}/${{ matrix.qt-ver }}
