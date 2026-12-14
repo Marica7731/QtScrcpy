@@ -226,6 +226,7 @@ Mac OS 平台，你可以直接使用我编译好的可执行程序:
     - `Ctrl + Shift + v`将计算机剪贴板复制到设备剪贴板；
     - `Ctrl + v` 对文本剪贴板保持原有的文本输入行为。开启「使用 Ctrl+V 将剪贴板图片/视频放入 Android 模拟器相机画面」后，剪贴板图片仍按静态场景图处理；在文件管理器复制本地视频文件后按 `Ctrl+V`，程序会逐帧更新 Android Emulator 虚拟场景墙面以循环播放，使用同一视频再次按 `Ctrl+V` 可停止。需要 AVD 将后置摄像头设为 `environment`，并安装 Android Emulator SDK 宏。Windows 使用系统已安装的 Windows Media Foundation 解码器，macOS 使用随项目提供的 FFmpeg 解码器，Linux 使用系统 FFmpeg 库。该功能更新的是模拟器虚拟场景，不会替换实体 Android 手机/平板的相机源。程序不会在电脑解码二维码、跳转链接或将图片存入相册。
     - 无界面播放入口：`QtScrcpyCameraInput.exe --serial emulator-5554 --video "D:\videos\sample.mp4" --duration-ms 10000`。该工具随 QtScrcpy 构建输出；可选 `--adb <adb路径>` 和 `--sdk-root <Android SDK路径>`，帮助见 `QtScrcpyCameraInput.exe --help`。它复用相同的视频解码和模拟器场景入口，不向实体设备注入相机帧。
+    - 程序会在 Android SDK 默认目录及 `ANDROID_SDK_ROOT`、`ANDROID_HOME` 中查找宏。非默认安装可设置上述环境变量。模拟器加载场景图片有延迟，实际显示帧率取决于模拟器。
 - 同步设备扬声器声音到电脑（基于[sndcpy](https://github.com/rom1v/sndcpy)，仅支持安卓10级以上，目前不推荐使用，可使用蓝牙连接替代）
 
 ## 快捷键

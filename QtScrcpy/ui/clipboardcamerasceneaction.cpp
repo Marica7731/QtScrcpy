@@ -217,6 +217,16 @@ QString ClipboardCameraSceneAction::cameraPositionMacroPath() const
     if (!legacySdkRoot.isEmpty() && legacySdkRoot != sdkRoot) {
         sdkRoots.append(legacySdkRoot);
     }
+#ifdef Q_OS_WIN
+    const QString localAppData = QString::fromLocal8Bit(qgetenv("LOCALAPPDATA")).trimmed();
+    if (!localAppData.isEmpty()) {
+        sdkRoots.append(QDir(localAppData).filePath(QStringLiteral("Android/Sdk")));
+    }
+#elif defined(Q_OS_MACOS)
+    sdkRoots.append(QDir::home().filePath(QStringLiteral("Library/Android/sdk")));
+#else
+    sdkRoots.append(QDir::home().filePath(QStringLiteral("Android/Sdk")));
+#endif
 
     QString adbPath = m_adbPath;
     if (QFileInfo(adbPath).isRelative()) {
