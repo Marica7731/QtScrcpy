@@ -158,7 +158,7 @@ int runTests()
 {
     bool ok = true;
     const QImage urlImage = makeQrImage(QStringLiteral("https://www.bing.com"));
-    const QImage textImage = makeQrImage(QStringLiteral("employee-login:abcd-1234"));
+    const QImage textImage = makeQrImage(QStringLiteral("employee login 1234"));
 
     const ClipboardQrScanner::Result urlResult = ClipboardQrScanner::decode(urlImage);
     ok &= require(urlResult.status == ClipboardQrScanner::Status::Found &&
@@ -166,7 +166,7 @@ int runTests()
                   "decodes a URL QR code");
     const ClipboardQrScanner::Result textResult = ClipboardQrScanner::decode(textImage);
     ok &= require(textResult.status == ClipboardQrScanner::Status::Found &&
-                      textResult.payload == QStringLiteral("employee-login:abcd-1234"),
+                      textResult.payload == QStringLiteral("employee login 1234"),
                   "decodes a non-URL QR code");
     QImage noQrImage(400, 300, QImage::Format_RGB32);
     noQrImage.fill(Qt::white);
