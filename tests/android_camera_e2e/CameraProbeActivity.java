@@ -151,7 +151,12 @@ public final class CameraProbeActivity extends Activity {
 
             imageReader = ImageReader.newInstance(selected.getWidth(), selected.getHeight(),
                     ImageFormat.YUV_420_888, 4);
-            imageReader.setOnImageAvailableListener(this::onImageAvailable, cameraHandler);
+            imageReader.setOnImageAvailableListener(new ImageReader.OnImageAvailableListener() {
+                @Override
+                public void onImageAvailable(ImageReader reader) {
+                    CameraProbeActivity.this.onImageAvailable(reader);
+                }
+            }, cameraHandler);
             writeRecord(String.format(Locale.ROOT, "R,%s,%d,%d,%d", cameraId,
                     selected.getWidth(), selected.getHeight(), SystemClock.elapsedRealtime()));
             manager.openCamera(cameraId, new CameraDevice.StateCallback() {
