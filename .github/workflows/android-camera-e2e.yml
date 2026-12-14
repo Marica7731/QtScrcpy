@@ -35,7 +35,7 @@ jobs:
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
           set +o pipefail
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          yes 2>/dev/null | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
           sdkmanager_status=${PIPESTATUS[1]}
           set -o pipefail
           if [[ "$sdkmanager_status" -ne 0 ]]; then
@@ -45,15 +45,6 @@ jobs:
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
             "emulator" \
             "system-images;android-35;google_apis;x86_64"
-          mkdir -p "$HOME/.android"
-          printf 'no\n' | "$AVDMANAGER" --sdk_root="$ANDROID_HOME" create avd \
-            --name qtscrcpy-camera-e2e \
-            --package "system-images;android-35;google_apis;x86_64" \
-            --device pixel_2 \
-            --force
-          AVD_CONFIG="$HOME/.android/avd/qtscrcpy-camera-e2e.avd/config.ini"
-          grep -q '^hw.camera.back=' "$AVD_CONFIG" || printf '\nhw.camera.back=virtualscene\n' >> "$AVD_CONFIG"
-          grep -q '^hw.camera.front=' "$AVD_CONFIG" || printf 'hw.camera.front=emulated\n' >> "$AVD_CONFIG"
 
       - name: Save Android Emulator and API 35 system image cache
         if: steps.android-install.outcome == 'success' && steps.android-cache.outputs.cache-hit != 'true'
@@ -63,6 +54,21 @@ jobs:
             /usr/local/lib/android/sdk/emulator
             /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64
           key: android-camera-e2e-api35-x86_64-r1
+
+      - name: Create API 35 virtual device
+        shell: bash
+        run: |
+          set -euo pipefail
+          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          mkdir -p "$HOME/.android"
+          printf 'no\n' | "$AVDMANAGER" create avd \
+            --name qtscrcpy-camera-e2e \
+            --package "system-images;android-35;google_apis;x86_64" \
+            --device pixel_2 \
+            --force
+          AVD_CONFIG="$HOME/.android/avd/qtscrcpy-camera-e2e.avd/config.ini"
+          grep -q '^hw.camera.back=' "$AVD_CONFIG" || printf '\nhw.camera.back=virtualscene\n' >> "$AVD_CONFIG"
+          grep -q '^hw.camera.front=' "$AVD_CONFIG" || printf 'hw.camera.front=emulated\n' >> "$AVD_CONFIG"
 
       - name: Start headless AVD
         shell: bash
