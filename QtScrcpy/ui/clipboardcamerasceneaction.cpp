@@ -102,8 +102,8 @@ void ClipboardCameraSceneAction::setCameraSceneImage(const QImage &image, const 
     if (!saveSceneImage(image, false)) {
         return;
     }
-    const QString imagePath = m_imageFile.fileName();
-    m_imageFile.close();
+    const QString imagePath = m_imageFile->fileName();
+    m_imageFile->close();
 
     m_serial = deviceSerial;
     m_busy = true;
@@ -251,39 +251,38 @@ bool ClipboardCameraSceneAction::saveSceneImage(const QImage &image, bool videoF
 
     removeSceneImage();
     const QString tempTemplate = QDir::tempPath() + QStringLiteral("/QtScrcpy-camera-scene-XXXXXX.png");
-    m_imageFile.setFileTemplate(tempTemplate);
-    m_imageFile.setAutoRemove(true);
-    if (!m_imageFile.open()) {
+    // The emulator caches scene textures by filename. A fresh QTemporaryFile
+    // gives every frame a new name; reopening the same object reuses its name.
+    m_imageFile.reset(new QTemporaryFile(tempTemplate));
+    m_imageFile->setAutoRemove(true);
+    if (!m_imageFile->open()) {
         complete(false, videoFormText("Could not create a temporary camera scene image"));
         return false;
     }
 
     bool encoded = false;
     if (videoFrame) {
-        QImageWriter writer(&m_imageFile, "PNG");
+        QImageWriter writer(m_imageFile.get(), "PNG");
         writer.setCompression(1);
         encoded = writer.write(output);
     } else {
-        encoded = output.save(&m_imageFile, "PNG");
+        encoded = output.save(m_imageFile.get(), "PNG");
     }
     if (!encoded) {
         complete(false, videoFormText("Could not encode the clipboard image as PNG"));
         return false;
     }
-    if (m_imageFile.size() <= 0 || m_imageFile.size() > MAX_IMAGE_BYTES) {
+    if (m_imageFile->size() <= 0 || m_imageFile->size() > MAX_IMAGE_BYTES) {
         complete(false, videoFormText("Camera scene image exceeds the 20 MiB limit"));
         return false;
     }
-    m_imageFile.close();
+    m_imageFile->close();
     return true;
 }
 
 void ClipboardCameraSceneAction::removeSceneImage()
 {
-    m_imageFile.close();
-    if (!m_imageFile.fileName().isEmpty()) {
-        m_imageFile.remove();
-    }
+    m_imageFile.reset();
 }
 
 void ClipboardCameraSceneAction::scheduleNextVideoFrame()
@@ -326,7 +325,7 @@ void ClipboardCameraSceneAction::onVideoFrameReady(const QImage &frame, int inte
               << QStringLiteral("emu")
               << QStringLiteral("virtualscene-image")
               << QStringLiteral("wall")
-              << m_imageFile.fileName();
+              << m_imageFile->fileName();
     startAdbCommand(Stage::SetScene, arguments);
 }
 

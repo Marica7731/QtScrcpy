@@ -281,6 +281,7 @@ int runTests()
         int videoSceneCalls = 0;
         int videoPositionCalls = 0;
         QSet<QString> frameHashes;
+        QSet<QString> framePaths;
         bool temporaryFramesRemoved = true;
         for (const QJsonObject &call : videoCalls) {
             const QJsonArray arguments = call.value(QStringLiteral("arguments")).toArray();
@@ -290,6 +291,7 @@ int runTests()
             if (arguments.at(3).toString() == QStringLiteral("virtualscene-image")) {
                 ++videoSceneCalls;
                 frameHashes.insert(call.value(QStringLiteral("image_sha256")).toString());
+                framePaths.insert(arguments.last().toString());
                 temporaryFramesRemoved &= !QFileInfo(arguments.last().toString()).exists();
             } else if (call.value(QStringLiteral("command")).toString() == QStringLiteral("position-camera")) {
                 ++videoPositionCalls;
@@ -300,6 +302,8 @@ int runTests()
                       "loops clipboard video frames until playback is stopped");
         ok &= require(videoSceneCalls >= 4 && frameHashes.size() >= 2,
                       "decodes and applies multiple distinct frames instead of a still image");
+        ok &= require(framePaths.size() == videoSceneCalls,
+                      "uses a unique filename for every frame so emulator texture caches cannot freeze playback");
         ok &= require(videoPositionCalls == 1,
                       "positions the emulator camera once and leaves it in place during playback");
         ok &= require(temporaryFramesRemoved,

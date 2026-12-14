@@ -7,6 +7,7 @@
 #include <QProcess>
 #include <QStringList>
 #include <QTemporaryFile>
+#include <memory>
 #include <QThread>
 #include <QTimer>
 
@@ -52,7 +53,7 @@ private:
     QString m_serial;
     QString m_cameraPositionMacro;
     QString m_videoPath;
-    QTemporaryFile m_imageFile;
+    std::unique_ptr<QTemporaryFile> m_imageFile;
     QProcess m_process;
     QTimer m_timeout;
     QTimer m_nextVideoFrame;
