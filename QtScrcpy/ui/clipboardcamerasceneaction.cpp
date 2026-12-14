@@ -2,9 +2,15 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFileInfo>
+#include <QImageWriter>
+#include <QMetaObject>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QThread>
+
+#include "videoframedecoder.h"
 
 namespace
 {
@@ -18,12 +24,14 @@ QString videoFormText(const char *source)
 
 bool isAndroidEmulator(const QString &serial)
 {
-    return serial.startsWith(QStringLiteral("emulator-"), Qt::CaseInsensitive);
+    static const QRegularExpression emulatorSerial(QStringLiteral("^emulator-[0-9]+$"),
+                                                    QRegularExpression::CaseInsensitiveOption);
+    return emulatorSerial.match(serial.trimmed()).hasMatch();
 }
 } // namespace
 
 ClipboardCameraSceneAction::ClipboardCameraSceneAction(const QString &adbPath, QObject *parent)
-    : QObject(parent), m_adbPath(adbPath), m_timeout(this)
+    : QObject(parent), m_adbPath(adbPath), m_timeout(this), m_nextVideoFrame(this)
 {
     m_process.setProcessChannelMode(QProcess::SeparateChannels);
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
@@ -31,21 +39,48 @@ ClipboardCameraSceneAction::ClipboardCameraSceneAction(const QString &adbPath, Q
     connect(&m_process, &QProcess::errorOccurred, this, &ClipboardCameraSceneAction::onProcessError);
     m_timeout.setSingleShot(true);
     connect(&m_timeout, &QTimer::timeout, this, &ClipboardCameraSceneAction::onTimeout);
+    m_nextVideoFrame.setSingleShot(true);
+    connect(&m_nextVideoFrame, &QTimer::timeout, this, &ClipboardCameraSceneAction::requestNextVideoFrame);
+
+    m_videoFrameDecoder = new VideoFrameDecoder;
+    m_videoFrameDecoder->moveToThread(&m_decoderThread);
+    connect(&m_decoderThread, &QThread::finished, m_videoFrameDecoder, &QObject::deleteLater);
+    connect(m_videoFrameDecoder, &VideoFrameDecoder::frameReady,
+            this, &ClipboardCameraSceneAction::onVideoFrameReady, Qt::QueuedConnection);
+    m_decoderThread.start();
+}
+
+ClipboardCameraSceneAction::~ClipboardCameraSceneAction()
+{
+    stopVideoPlayback(false);
+    if (m_process.state() != QProcess::NotRunning) {
+        m_process.kill();
+        m_process.waitForFinished(1000);
+    }
+    if (m_decoderThread.isRunning()) {
+        QMetaObject::invokeMethod(m_videoFrameDecoder, "close", Qt::BlockingQueuedConnection);
+        m_decoderThread.quit();
+        m_decoderThread.wait();
+    }
 }
 
 void ClipboardCameraSceneAction::setCameraSceneImage(const QImage &image, const QString &serial)
 {
+    if (m_videoPlayback) {
+        stopVideoPlayback(false);
+    }
     if (m_busy) {
-        emit finished(false, videoFormText("A clipboard camera image is already being sent"));
+        emit finished(false, videoFormText("A clipboard camera scene update is already in progress"));
         return;
     }
-    if (serial.trimmed().isEmpty()) {
+    const QString deviceSerial = serial.trimmed();
+    if (deviceSerial.isEmpty()) {
         emit finished(false, videoFormText("No connected device is available"));
         return;
     }
-    if (!isAndroidEmulator(serial)) {
+    if (!isAndroidEmulator(deviceSerial)) {
         emit finished(false, videoFormText(
-            "Camera input replacement is unavailable on physical devices; Android requires a system-signed camera injector"));
+            "Clipboard camera scene playback is supported only by Android Emulator virtual devices"));
         return;
     }
     if (m_adbPath.trimmed().isEmpty()) {
@@ -64,23 +99,13 @@ void ClipboardCameraSceneAction::setCameraSceneImage(const QImage &image, const 
         return;
     }
 
-    const QString tempTemplate = QDir::tempPath() + QStringLiteral("/QtScrcpy-camera-scene-XXXXXX.png");
-    m_imageFile.setFileTemplate(tempTemplate);
-    m_imageFile.setAutoRemove(true);
-    if (!m_imageFile.open() || !image.save(&m_imageFile, "PNG")) {
-        complete(false, videoFormText("Could not encode the clipboard image as PNG"));
+    if (!saveSceneImage(image, false)) {
         return;
     }
-    if (m_imageFile.size() <= 0 || m_imageFile.size() > MAX_IMAGE_BYTES) {
-        m_imageFile.close();
-        m_imageFile.remove();
-        emit finished(false, videoFormText("Clipboard image exceeds the 20 MiB limit"));
-        return;
-    }
-    const QString localImagePath = m_imageFile.fileName();
+    const QString imagePath = m_imageFile.fileName();
     m_imageFile.close();
 
-    m_serial = serial;
+    m_serial = deviceSerial;
     m_busy = true;
     m_timedOut = false;
     QStringList arguments;
@@ -88,8 +113,86 @@ void ClipboardCameraSceneAction::setCameraSceneImage(const QImage &image, const 
               << QStringLiteral("emu")
               << QStringLiteral("virtualscene-image")
               << QStringLiteral("wall")
-              << localImagePath;
+              << imagePath;
     startAdbCommand(Stage::SetScene, arguments);
+}
+
+void ClipboardCameraSceneAction::setCameraSceneVideo(const QString &path, const QString &serial)
+{
+    const QString absolutePath = QFileInfo(path).absoluteFilePath();
+    const QString deviceSerial = serial.trimmed();
+    if (m_videoPlayback && m_videoPath == absolutePath && m_serial == deviceSerial) {
+        stopVideoPlayback(true);
+        return;
+    }
+    if (m_videoPlayback) {
+        stopVideoPlayback(false);
+    }
+    if (m_busy) {
+        emit finished(false, videoFormText("A clipboard camera scene update is already in progress"));
+        return;
+    }
+    if (deviceSerial.isEmpty()) {
+        emit finished(false, videoFormText("No connected device is available"));
+        return;
+    }
+    if (!isAndroidEmulator(deviceSerial)) {
+        emit finished(false, videoFormText(
+            "Clipboard camera scene playback is supported only by Android Emulator virtual devices"));
+        return;
+    }
+    if (m_adbPath.trimmed().isEmpty()) {
+        emit finished(false, videoFormText("ADB executable path is not configured"));
+        return;
+    }
+    if (!QFileInfo(absolutePath).isFile()) {
+        emit finished(false, videoFormText("The clipboard video file could not be found"));
+        return;
+    }
+
+    m_cameraPositionMacro = cameraPositionMacroPath();
+    if (m_cameraPositionMacro.isEmpty()) {
+        emit finished(false, videoFormText(
+            "Android Emulator SDK macro Walk_to_image_room was not found; set ANDROID_SDK_ROOT or ANDROID_HOME"));
+        return;
+    }
+
+    m_serial = deviceSerial;
+    m_videoPath = absolutePath;
+    m_busy = true;
+    m_videoPlayback = true;
+    m_cameraPositioned = false;
+    m_timedOut = false;
+    m_videoFrameIntervalMs = 100;
+    emit statusChanged(videoFormText("Preparing clipboard video for the Android Emulator camera"));
+    if (!QMetaObject::invokeMethod(m_videoFrameDecoder, "openVideo", Qt::QueuedConnection,
+                                   Q_ARG(QString, m_videoPath))) {
+        complete(false, videoFormText("Could not start the video decoder"));
+    }
+}
+
+void ClipboardCameraSceneAction::stopVideoPlayback(bool notify)
+{
+    if (!m_videoPlayback) {
+        return;
+    }
+    m_videoPlayback = false;
+    m_busy = false;
+    m_timedOut = false;
+    m_cameraPositioned = false;
+    m_timeout.stop();
+    m_nextVideoFrame.stop();
+    if (m_videoFrameDecoder && m_decoderThread.isRunning()) {
+        QMetaObject::invokeMethod(m_videoFrameDecoder, "close", Qt::QueuedConnection);
+    }
+    if (m_process.state() != QProcess::NotRunning) {
+        m_process.kill();
+        m_process.waitForFinished(1000);
+    }
+    removeSceneImage();
+    if (notify) {
+        emit finished(true, videoFormText("Clipboard video playback stopped"));
+    }
 }
 
 QString ClipboardCameraSceneAction::cameraPositionMacroPath() const
@@ -132,15 +235,114 @@ void ClipboardCameraSceneAction::startAdbCommand(Stage stage, const QStringList 
     m_timeout.start(20000);
 }
 
-void ClipboardCameraSceneAction::complete(bool success, const QString &message)
+bool ClipboardCameraSceneAction::saveSceneImage(const QImage &image, bool videoFrame)
 {
-    m_timeout.stop();
-    m_busy = false;
-    m_timedOut = false;
+    if (image.isNull() || image.width() <= 0 || image.height() <= 0 ||
+        static_cast<qint64>(image.width()) * image.height() > MAX_IMAGE_PIXELS) {
+        complete(false, videoFormText(videoFrame ? "The video frame is too large or cannot be read"
+                                                : "Clipboard image is too large or cannot be read"));
+        return false;
+    }
+
+    QImage output = image;
+    if (videoFrame && (output.width() > 1920 || output.height() > 1080)) {
+        output = output.scaled(1920, 1080, Qt::KeepAspectRatio, Qt::FastTransformation);
+    }
+
+    removeSceneImage();
+    const QString tempTemplate = QDir::tempPath() + QStringLiteral("/QtScrcpy-camera-scene-XXXXXX.png");
+    m_imageFile.setFileTemplate(tempTemplate);
+    m_imageFile.setAutoRemove(true);
+    if (!m_imageFile.open()) {
+        complete(false, videoFormText("Could not create a temporary camera scene image"));
+        return false;
+    }
+
+    bool encoded = false;
+    if (videoFrame) {
+        QImageWriter writer(&m_imageFile, "PNG");
+        writer.setCompression(1);
+        encoded = writer.write(output);
+    } else {
+        encoded = output.save(&m_imageFile, "PNG");
+    }
+    if (!encoded) {
+        complete(false, videoFormText("Could not encode the clipboard image as PNG"));
+        return false;
+    }
+    if (m_imageFile.size() <= 0 || m_imageFile.size() > MAX_IMAGE_BYTES) {
+        complete(false, videoFormText("Camera scene image exceeds the 20 MiB limit"));
+        return false;
+    }
+    m_imageFile.close();
+    return true;
+}
+
+void ClipboardCameraSceneAction::removeSceneImage()
+{
     m_imageFile.close();
     if (!m_imageFile.fileName().isEmpty()) {
         m_imageFile.remove();
     }
+}
+
+void ClipboardCameraSceneAction::scheduleNextVideoFrame()
+{
+    removeSceneImage();
+    if (!m_videoPlayback) {
+        return;
+    }
+    const int remainingMs = qMax(0, m_videoFrameIntervalMs - static_cast<int>(m_frameTimer.elapsed()));
+    m_nextVideoFrame.start(remainingMs);
+}
+
+void ClipboardCameraSceneAction::requestNextVideoFrame()
+{
+    if (!m_videoPlayback || !m_videoFrameDecoder) {
+        return;
+    }
+    if (!QMetaObject::invokeMethod(m_videoFrameDecoder, "decodeNextFrame", Qt::QueuedConnection)) {
+        complete(false, videoFormText("Could not continue decoding the clipboard video"));
+    }
+}
+
+void ClipboardCameraSceneAction::onVideoFrameReady(const QImage &frame, int intervalMs, const QString &error)
+{
+    if (!m_videoPlayback || !m_busy) {
+        return;
+    }
+    if (!error.isEmpty()) {
+        complete(false, error);
+        return;
+    }
+    if (!saveSceneImage(frame, true)) {
+        return;
+    }
+
+    m_videoFrameIntervalMs = qBound(34, intervalMs, 1000);
+    m_frameTimer.restart();
+    QStringList arguments;
+    arguments << QStringLiteral("-s") << m_serial
+              << QStringLiteral("emu")
+              << QStringLiteral("virtualscene-image")
+              << QStringLiteral("wall")
+              << m_imageFile.fileName();
+    startAdbCommand(Stage::SetScene, arguments);
+}
+
+void ClipboardCameraSceneAction::complete(bool success, const QString &message)
+{
+    const bool wasVideoPlayback = m_videoPlayback;
+    m_videoPlayback = false;
+    m_cameraPositioned = false;
+    m_timeout.stop();
+    m_nextVideoFrame.stop();
+    m_busy = false;
+    m_timedOut = false;
+    if (wasVideoPlayback && m_videoFrameDecoder && m_decoderThread.isRunning()) {
+        QMetaObject::invokeMethod(m_videoFrameDecoder, "close", Qt::QueuedConnection);
+    }
+    removeSceneImage();
     emit finished(success, message);
 }
 
@@ -171,6 +373,10 @@ void ClipboardCameraSceneAction::onProcessFinished(int exitCode, QProcess::ExitS
     const bool processOk = !m_timedOut && exitStatus == QProcess::NormalExit && exitCode == 0 && !consoleError;
     if (processOk) {
         if (m_stage == Stage::SetScene) {
+            if (m_videoPlayback && m_cameraPositioned) {
+                scheduleNextVideoFrame();
+                return;
+            }
             QStringList arguments;
             arguments << QStringLiteral("-s") << m_serial
                       << QStringLiteral("emu")
@@ -179,7 +385,13 @@ void ClipboardCameraSceneAction::onProcessFinished(int exitCode, QProcess::ExitS
                       << m_cameraPositionMacro;
             startAdbCommand(Stage::PositionCamera, arguments);
         } else {
-            complete(true, videoFormText("Clipboard image placed in the Android Emulator camera scene"));
+            if (m_videoPlayback) {
+                m_cameraPositioned = true;
+                emit statusChanged(videoFormText("Playing clipboard video in the Android Emulator camera scene; paste the same file again to stop"));
+                scheduleNextVideoFrame();
+            } else {
+                complete(true, videoFormText("Clipboard image placed in the Android Emulator camera scene"));
+            }
         }
     } else if (m_timedOut) {
         complete(false, m_stage == Stage::SetScene

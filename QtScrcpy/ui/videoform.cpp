@@ -7,7 +7,6 @@
 #include <QLabel>
 #include <QMimeData>
 #include <QMessageBox>
-#include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScreen>
@@ -26,6 +25,7 @@
 
 #include "config.h"
 #include "clipboardcamerasceneaction.h"
+#include "clipboardvideopath.h"
 #include "iconhelper.h"
 #include "qyuvopenglwidget.h"
 #include "toolform.h"
@@ -517,21 +517,39 @@ void VideoForm::installShortcut()
             return;
         }
         const QMimeData *mimeData = QApplication::clipboard()->mimeData();
-        if (Config::getInstance().placeClipboardImageInEmulatorScene() && mimeData && mimeData->hasImage()) {
-            const QVariant imageData = mimeData->imageData();
-            QImage image = qvariant_cast<QImage>(imageData);
-            if (image.isNull() && imageData.canConvert<QPixmap>()) {
-                image = qvariant_cast<QPixmap>(imageData).toImage();
+        if (Config::getInstance().placeClipboardImageInEmulatorScene() && mimeData) {
+            const auto cameraSceneAction = [this]() -> ClipboardCameraSceneAction * {
+                if (!m_clipboardCameraSceneAction) {
+                    m_clipboardCameraSceneAction = new ClipboardCameraSceneAction(AdbProcessImpl::getAdbPath(), this);
+                    connect(m_clipboardCameraSceneAction, &ClipboardCameraSceneAction::finished, this,
+                            [this](bool, const QString &message) {
+                        QToolTip::showText(QCursor::pos(), message, this, QRect(), 4000);
+                    });
+                    connect(m_clipboardCameraSceneAction, &ClipboardCameraSceneAction::statusChanged, this,
+                            [this](const QString &message) {
+                        QToolTip::showText(QCursor::pos(), message, this, QRect(), 4000);
+                    });
+                }
+                return m_clipboardCameraSceneAction;
+            };
+            const QString videoPath = localVideoPathFromClipboard(mimeData);
+            if (!videoPath.isEmpty()) {
+                cameraSceneAction()->setCameraSceneVideo(videoPath, m_serial);
+                return;
             }
-            if (!m_clipboardCameraSceneAction) {
-                m_clipboardCameraSceneAction = new ClipboardCameraSceneAction(AdbProcessImpl::getAdbPath(), this);
-                connect(m_clipboardCameraSceneAction, &ClipboardCameraSceneAction::finished, this,
-                        [this](bool, const QString &message) {
-                    QToolTip::showText(QCursor::pos(), message, this, QRect(), 4000);
-                });
+
+            if (mimeData->hasImage()) {
+                const QVariant imageData = mimeData->imageData();
+                QImage image = qvariant_cast<QImage>(imageData);
+                if (image.isNull() && imageData.canConvert<QPixmap>()) {
+                    image = qvariant_cast<QPixmap>(imageData).toImage();
+                }
+                cameraSceneAction()->setCameraSceneImage(image, m_serial);
+                return;
             }
-            m_clipboardCameraSceneAction->setCameraSceneImage(image, m_serial);
-            return;
+        }
+        if (m_clipboardCameraSceneAction) {
+            m_clipboardCameraSceneAction->stopVideoPlayback(true);
         }
         emit device->setDeviceClipboard();
     });

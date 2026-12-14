@@ -443,13 +443,13 @@
         <source>file does not exist</source>
         <translation>파일이 존재하지 않습니다</translation>
     </message>
-    <message><source>A clipboard camera image is already being sent</source><translation>클립보드 카메라 이미지를 보내는 중입니다</translation></message>
+        <message><source>A clipboard camera scene update is already in progress</source><translation>클립보드 카메라 장면을 업데이트하는 중입니다</translation></message>
     <message><source>Clipboard image is too large or cannot be read</source><translation>클립보드 이미지가 너무 크거나 읽을 수 없습니다</translation></message>
     <message><source>No connected device is available</source><translation>연결된 기기를 사용할 수 없습니다</translation></message>
     <message><source>ADB executable path is not configured</source><translation>ADB 실행 파일 경로가 설정되지 않았습니다</translation></message>
     <message><source>Could not encode the clipboard image as PNG</source><translation>클립보드 이미지를 PNG로 인코딩할 수 없습니다</translation></message>
     <message><source>Clipboard image exceeds the 20 MiB limit</source><translation>클립보드 이미지가 20 MiB 제한을 초과했습니다</translation></message>
-    <message><source>Camera input replacement is unavailable on physical devices; Android requires a system-signed camera injector</source><translation>일반 실기기에서는 카메라 입력을 바꿀 수 없습니다. Android 시스템 서명 인젝터가 필요합니다</translation></message>
+    <message><source>Clipboard camera scene playback is supported only by Android Emulator virtual devices</source><translation>클립보드 카메라 장면 재생은 Android Emulator 가상 기기에서만 지원됩니다</translation></message>
     <message><source>Android Emulator rejected the camera command</source><translation>Android Emulator가 카메라 명령을 거부했습니다</translation></message>
     <message><source>Android Emulator rejected the camera command: %1</source><translation>Android Emulator가 카메라 명령을 거부했습니다: %1</translation></message>
     <message><source>Clipboard image placed in the Android Emulator camera scene</source><translation>클립보드 이미지를 Android Emulator 카메라 장면에 배치했습니다</translation></message>
@@ -462,8 +462,8 @@
 </context>
 <context>
     <name>Widget</name>
-    <message><source>When enabled, Ctrl+V places clipboard images in the Android Emulator virtual scene and moves its camera there. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. Standard physical Android devices do not support camera replacement.</source><translation>활성화하면 Ctrl+V로 클립보드 이미지를 Android Emulator 가상 장면에 배치하고 카메라를 해당 위치로 이동합니다. 후면 카메라가 environment로 설정된 AVD와 Android Emulator SDK 매크로가 필요합니다. 일반 실기기는 카메라 교체를 지원하지 않습니다.</translation></message>
-    <message><source>Place clipboard images in the Android Emulator camera scene with Ctrl+V</source><translation>Ctrl+V로 클립보드 이미지를 Android Emulator 카메라 장면에 배치</translation></message>
+    <message><source>When enabled, Ctrl+V places clipboard images or plays local clipboard video files on a wall in the Android Emulator virtual camera scene. Copy a video file in Explorer/Finder, then press Ctrl+V; press Ctrl+V again with the same file to stop. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. This feature updates the emulator scene only; it does not replace the camera source on physical Android devices.</source><translation>활성화하면 Ctrl+V로 클립보드 이미지를 Android Emulator 가상 카메라 장면의 벽에 배치하거나 로컬 동영상을 프레임 단위로 반복 재생합니다. Explorer/Finder에서 동영상 파일을 복사한 뒤 Ctrl+V를 누릅니다. 같은 파일로 다시 누르면 중지됩니다. 후면 카메라가 environment인 AVD와 Android Emulator SDK 매크로가 필요합니다. 이 기능은 에뮬레이터 장면만 갱신하며 실제 Android 기기의 카메라 입력을 대체하지 않습니다.</translation></message>
+    <message><source>Place clipboard images/videos in the Android Emulator camera scene with Ctrl+V</source><translation>Ctrl+V로 클립보드 이미지/동영상을 Android Emulator 카메라 장면에 배치</translation></message>
     <message>
         <source>Wireless</source>
         <translation>무선</translation>

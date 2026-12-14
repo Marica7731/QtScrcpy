@@ -443,13 +443,13 @@
         <source>file does not exist</source>
         <translation>文件不存在</translation>
     </message>
-    <message><source>A clipboard camera image is already being sent</source><translation>剪贴板相机画面正在发送</translation></message>
+        <message><source>A clipboard camera scene update is already in progress</source><translation>正在更新剪贴板相机画面</translation></message>
     <message><source>Clipboard image is too large or cannot be read</source><translation>剪贴板图片过大或无法读取</translation></message>
     <message><source>No connected device is available</source><translation>没有可用的已连接设备</translation></message>
     <message><source>ADB executable path is not configured</source><translation>未配置 ADB 可执行文件路径</translation></message>
     <message><source>Could not encode the clipboard image as PNG</source><translation>无法将剪贴板图片编码为 PNG</translation></message>
     <message><source>Clipboard image exceeds the 20 MiB limit</source><translation>剪贴板图片超过 20 MiB 限制</translation></message>
-    <message><source>Camera input replacement is unavailable on physical devices; Android requires a system-signed camera injector</source><translation>普通实体机不支持替换相机画面；Android 要求注入器具有系统签名</translation></message>
+    <message><source>Clipboard camera scene playback is supported only by Android Emulator virtual devices</source><translation>剪贴板相机场景播放仅支持 Android Emulator 虚拟设备</translation></message>
     <message><source>Android Emulator rejected the camera command</source><translation>Android 模拟器拒绝了相机命令</translation></message>
     <message><source>Android Emulator rejected the camera command: %1</source><translation>Android 模拟器拒绝了相机命令：%1</translation></message>
     <message><source>Clipboard image placed in the Android Emulator camera scene</source><translation>剪贴板图片已放入 Android 模拟器相机画面</translation></message>
@@ -459,11 +459,38 @@
     <message><source>Scene updated, but ADB could not position the emulator camera</source><translation>相机画面已更新，但 ADB 无法定位模拟器相机</translation></message>
     <message><source>Android Emulator SDK macro Walk_to_image_room was not found; set ANDROID_SDK_ROOT or ANDROID_HOME</source><translation>未找到 Android 模拟器 SDK 宏 Walk_to_image_room；请设置 ANDROID_SDK_ROOT 或 ANDROID_HOME</translation></message>
     <message><source>Could not start ADB to update the emulator camera scene</source><translation>无法启动 ADB 更新模拟器相机画面</translation></message>
+    <message><source>Camera scene image exceeds the 20 MiB limit</source><translation>相机画面图片超过 20 MiB 限制</translation></message>
+    <message><source>The clipboard video file could not be found</source><translation>找不到剪贴板中的视频文件</translation></message>
+    <message><source>Could not start the video decoder</source><translation>无法启动视频解码器</translation></message>
+    <message><source>Could not continue decoding the clipboard video</source><translation>无法继续解码剪贴板视频</translation></message>
+    <message><source>Could not create a temporary camera scene image</source><translation>无法创建临时相机画面图片</translation></message>
+    <message><source>Preparing clipboard video for the Android Emulator camera</source><translation>正在准备 Android 模拟器相机视频</translation></message>
+    <message><source>Playing clipboard video in the Android Emulator camera scene; paste the same file again to stop</source><translation>正在 Android 模拟器相机场景播放剪贴板视频；再次粘贴同一文件可停止</translation></message>
+    <message><source>Clipboard video playback stopped</source><translation>已停止播放剪贴板视频</translation></message>
+    <message><source>The video frame is too large or cannot be read</source><translation>视频帧过大或无法读取</translation></message>
+    <message><source>Could not open the video file: %1</source><translation>无法打开视频文件：%1</translation></message>
+    <message><source>Could not read video stream information: %1</source><translation>无法读取视频流信息：%1</translation></message>
+    <message><source>The selected file has no decodable video stream</source><translation>所选文件没有可解码的视频流</translation></message>
+    <message><source>Could not allocate the video decoder</source><translation>无法分配视频解码器</translation></message>
+    <message><source>Could not start the video decoder: %1</source><translation>无法启动视频解码器：%1</translation></message>
+    <message><source>Could not allocate video frame buffers</source><translation>无法分配视频帧缓冲区</translation></message>
+    <message><source>No video is open</source><translation>没有打开的视频</translation></message>
+    <message><source>Video frame dimensions exceed the 32-megapixel limit</source><translation>视频帧尺寸超过 3200 万像素限制</translation></message>
+    <message><source>Could not allocate a video frame image</source><translation>无法分配视频帧图像</translation></message>
+    <message><source>Could not convert the decoded video frame</source><translation>无法转换已解码的视频帧</translation></message>
+    <message><source>Could not convert the complete video frame</source><translation>无法完整转换视频帧</translation></message>
+    <message><source>Could not restart the video: %1</source><translation>无法重新播放视频：%1</translation></message>
+    <message><source>The video contains no decodable frames</source><translation>视频中没有可解码的帧</translation></message>
+    <message><source>Could not decode the video frame: %1</source><translation>无法解码视频帧：%1</translation></message>
+    <message><source>Could not finish the video stream: %1</source><translation>无法完成视频流解码：%1</translation></message>
+    <message><source>Could not read the video stream: %1</source><translation>无法读取视频流：%1</translation></message>
+    <message><source>Could not submit a video packet: %1</source><translation>无法提交视频数据包：%1</translation></message>
+    <message><source>The video decoder did not produce a frame</source><translation>视频解码器没有生成画面</translation></message>
 </context>
 <context>
     <name>Widget</name>
-    <message><source>When enabled, Ctrl+V places clipboard images in the Android Emulator virtual scene and moves its camera there. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. Standard physical Android devices do not support camera replacement.</source><translation>开启后，Ctrl+V 会将剪贴板图片放入 Android 模拟器虚拟场景并把相机移到图片前；需要后置摄像头设为 environment 的 AVD 和 Android Emulator SDK 宏。普通实体机不支持相机替换。</translation></message>
-    <message><source>Place clipboard images in the Android Emulator camera scene with Ctrl+V</source><translation>使用 Ctrl+V 将剪贴板图片放入 Android 模拟器相机画面</translation></message>
+    <message><source>When enabled, Ctrl+V places clipboard images or plays local clipboard video files on a wall in the Android Emulator virtual camera scene. Copy a video file in Explorer/Finder, then press Ctrl+V; press Ctrl+V again with the same file to stop. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. This feature updates the emulator scene only; it does not replace the camera source on physical Android devices.</source><translation>开启后，Ctrl+V 会将剪贴板图片放入 Android 模拟器虚拟相机场景的墙面，或逐帧循环播放本地视频。在资源管理器/Finder 中复制视频文件后按 Ctrl+V 开始；对同一文件再次按 Ctrl+V 可停止。需要后置摄像头设为 environment 的 AVD 和 Android Emulator SDK 宏。此功能只更新模拟器场景，不会替换实体 Android 设备的相机源。</translation></message>
+    <message><source>Place clipboard images/videos in the Android Emulator camera scene with Ctrl+V</source><translation>使用 Ctrl+V 将剪贴板图片/视频放入 Android 模拟器相机画面</translation></message>
     <message>
         <source>Wireless</source>
         <translation>无线</translation>

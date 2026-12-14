@@ -555,10 +555,10 @@
            <item>
             <widget class="QCheckBox" name="clipboardCameraSceneCheck">
              <property name="toolTip">
-              <string>When enabled, Ctrl+V places clipboard images in the Android Emulator virtual scene and moves its camera there. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. Standard physical Android devices do not support camera replacement.</string>
+               <string>When enabled, Ctrl+V places clipboard images or plays local clipboard video files on a wall in the Android Emulator virtual camera scene. Copy a video file in Explorer/Finder, then press Ctrl+V; press Ctrl+V again with the same file to stop. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. This feature updates the emulator scene only; it does not replace the camera source on physical Android devices.</string>
              </property>
              <property name="text">
-              <string>Place clipboard images in the Android Emulator camera scene with Ctrl+V</string>
+               <string>Place clipboard images/videos in the Android Emulator camera scene with Ctrl+V</string>
              </property>
             </widget>
            </item>

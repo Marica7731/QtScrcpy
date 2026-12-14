@@ -9,13 +9,17 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMimeData>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QUrl>
 
 #include <cstdio>
 #include <iostream>
 
 #include "../QtScrcpy/ui/clipboardcamerasceneaction.h"
+#include "../QtScrcpy/ui/clipboardvideopath.h"
 
 namespace
 {
@@ -220,14 +224,107 @@ int runTests()
                       "moves the emulator camera to the image wall through the installed SDK macro");
     }
 
+    QFile::remove(fakeAdbLog);
+    const QString videoFixture = QString::fromLocal8Bit(QT_SCRCPY_TEST_VIDEO_FIXTURE_PATH);
+    ok &= require(QFileInfo(videoFixture).isFile(), "loads the small local video playback fixture");
+    QMimeData clipboardVideo;
+    clipboardVideo.setUrls(QList<QUrl>() << QUrl::fromLocalFile(videoFixture));
+    ok &= require(localVideoPathFromClipboard(&clipboardVideo) == QFileInfo(videoFixture).absoluteFilePath(),
+                  "recognizes a copied local video file from clipboard URLs");
+    QMimeData clipboardWebUrl;
+    clipboardWebUrl.setUrls(QList<QUrl>() << QUrl(QStringLiteral("https://example.invalid/video.mp4")));
+    ok &= require(localVideoPathFromClipboard(&clipboardWebUrl).isEmpty(),
+                  "does not fetch or treat a remote URL as a local clipboard video");
+    const QString plainTextPath = temporaryDirectory.filePath(QStringLiteral("not-a-video.txt"));
+    QFile plainText(plainTextPath);
+    ok &= require(plainText.open(QIODevice::WriteOnly | QIODevice::Text),
+                  "creates the ordinary text file used by clipboard routing");
+    if (plainText.isOpen()) {
+        ok &= require(plainText.write("not a video") == 11,
+                      "writes the ordinary text file used by clipboard routing");
+        plainText.close();
+    }
+    QMimeData clipboardTextFile;
+    clipboardTextFile.setUrls(QList<QUrl>() << QUrl::fromLocalFile(plainTextPath));
+    ok &= require(localVideoPathFromClipboard(&clipboardTextFile).isEmpty(),
+                  "does not route an ordinary copied text file into video playback");
+    if (QFileInfo(videoFixture).isFile()) {
+        ClipboardCameraSceneAction videoAction(QCoreApplication::applicationFilePath());
+        ActionResult videoResult;
+        QEventLoop videoLoop;
+        QTimer videoStopTimer;
+        videoStopTimer.setSingleShot(true);
+        QObject::connect(&videoAction, &ClipboardCameraSceneAction::finished, &videoLoop,
+                         [&videoResult, &videoLoop](bool success, const QString &message) {
+            videoResult.completed = true;
+            videoResult.success = success;
+            videoResult.message = message;
+            videoLoop.quit();
+        });
+        QObject::connect(&videoStopTimer, &QTimer::timeout, &videoAction,
+                         [&videoAction, &videoFixture]() {
+            videoAction.setCameraSceneVideo(videoFixture, QStringLiteral("emulator-5554"));
+        });
+        videoAction.setCameraSceneVideo(videoFixture, QStringLiteral("emulator-5554"));
+        if (!videoResult.completed) {
+            videoStopTimer.start(1350);
+            videoLoop.exec();
+        }
+
+        const QList<QJsonObject> videoCalls = readCalls(fakeAdbLog);
+        int videoSceneCalls = 0;
+        int videoPositionCalls = 0;
+        QSet<QString> frameHashes;
+        bool temporaryFramesRemoved = true;
+        for (const QJsonObject &call : videoCalls) {
+            const QJsonArray arguments = call.value(QStringLiteral("arguments")).toArray();
+            if (arguments.size() < 5) {
+                continue;
+            }
+            if (arguments.at(3).toString() == QStringLiteral("virtualscene-image")) {
+                ++videoSceneCalls;
+                frameHashes.insert(call.value(QStringLiteral("image_sha256")).toString());
+                temporaryFramesRemoved &= !QFileInfo(arguments.last().toString()).exists();
+            } else if (call.value(QStringLiteral("command")).toString() == QStringLiteral("position-camera")) {
+                ++videoPositionCalls;
+            }
+        }
+        ok &= require(videoResult.completed && videoResult.success &&
+                          videoResult.message.contains(QStringLiteral("stopped"), Qt::CaseInsensitive),
+                      "loops clipboard video frames until playback is stopped");
+        ok &= require(videoSceneCalls >= 4 && frameHashes.size() >= 2,
+                      "decodes and applies multiple distinct frames instead of a still image");
+        ok &= require(videoPositionCalls == 1,
+                      "positions the emulator camera once and leaves it in place during playback");
+        ok &= require(temporaryFramesRemoved,
+                      "removes temporary frame images after playback stops");
+    }
+
     const int callsBeforePhysicalDevice = readCalls(fakeAdbLog).size();
     ClipboardCameraSceneAction physicalAction(QCoreApplication::applicationFilePath());
     const ActionResult physicalResult = runAction(physicalAction, image, QStringLiteral("HA2LZ1VA"));
     ok &= require(physicalResult.completed && !physicalResult.success &&
-                      physicalResult.message.contains(QStringLiteral("physical devices"), Qt::CaseInsensitive),
-                  "fails clearly on a physical phone that cannot grant camera injection permission");
+                      physicalResult.message.contains(QStringLiteral("Android Emulator"), Qt::CaseInsensitive),
+                  "reports that clipboard camera scene playback is emulator-only");
     ok &= require(readCalls(fakeAdbLog).size() == callsBeforePhysicalDevice,
                   "does not issue camera or gallery commands to a physical device");
+
+    ClipboardCameraSceneAction physicalVideoAction(QCoreApplication::applicationFilePath());
+    ActionResult physicalVideoResult;
+    QEventLoop physicalVideoLoop;
+    QObject::connect(&physicalVideoAction, &ClipboardCameraSceneAction::finished, &physicalVideoLoop,
+                     [&physicalVideoResult, &physicalVideoLoop](bool success, const QString &message) {
+        physicalVideoResult.completed = true;
+        physicalVideoResult.success = success;
+        physicalVideoResult.message = message;
+        physicalVideoLoop.quit();
+    });
+    physicalVideoAction.setCameraSceneVideo(videoFixture, QStringLiteral("HA2LZ1VA"));
+    ok &= require(physicalVideoResult.completed && !physicalVideoResult.success &&
+                      physicalVideoResult.message.contains(QStringLiteral("Android Emulator"), Qt::CaseInsensitive),
+                  "rejects physical camera injection before starting video decode or ADB");
+    ok &= require(readCalls(fakeAdbLog).size() == callsBeforePhysicalDevice,
+                  "does not send video frames or gallery commands to a physical device");
 
     QFile::remove(fakeAdbLog);
     qputenv("QT_SCRCPY_FAKE_ADB_MODE", "reject-scene");

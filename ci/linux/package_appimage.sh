@@ -87,6 +87,20 @@ mkdir -p "$appdir_path/usr/share/metainfo"
 # Copy executable and resources
 cp "$output_path/$app_name" "$appdir_path/usr/bin/$app_name"
 chmod +x "$appdir_path/usr/bin/$app_name"
+if [ -f "$output_path/QtScrcpyCameraInput" ]; then
+    cp "$output_path/QtScrcpyCameraInput" "$appdir_path/usr/bin/QtScrcpyCameraInput-bin"
+    chmod +x "$appdir_path/usr/bin/QtScrcpyCameraInput-bin"
+    cat > "$appdir_path/usr/bin/QtScrcpyCameraInput" << 'CAMERA_INPUT_EOF'
+#!/bin/bash
+HERE="$(dirname "$(readlink -f "${0}")")"
+APP_ROOT="$(dirname "$HERE")"
+export LD_LIBRARY_PATH="$APP_ROOT/lib:$APP_ROOT/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib"
+export QT_PLUGIN_PATH="$APP_ROOT/plugins"
+export QT_QPA_PLATFORM_PLUGIN_PATH="$APP_ROOT/plugins/platforms"
+exec "$HERE/QtScrcpyCameraInput-bin" "$@"
+CAMERA_INPUT_EOF
+    chmod +x "$appdir_path/usr/bin/QtScrcpyCameraInput"
+fi
 
 if [ -f "$output_path/sndcpy.sh" ]; then
     cp "$output_path/sndcpy.sh" "$appdir_path/usr/bin/"
@@ -334,6 +348,9 @@ linuxdeploy_args=(
     --executable "$appdir_path/usr/bin/$app_name"
     --desktop-file "$appdir_path/usr/share/applications/$app_name.desktop"
 )
+if [ -f "$appdir_path/usr/bin/QtScrcpyCameraInput" ]; then
+    linuxdeploy_args+=(--executable "$appdir_path/usr/bin/QtScrcpyCameraInput-bin")
+fi
 
 if [ -n "$icon_file" ] && [ -f "$icon_file" ]; then
     linuxdeploy_args+=(--icon-file "$icon_file")
