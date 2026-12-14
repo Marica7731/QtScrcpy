@@ -20,7 +20,7 @@ jobs:
 
       - name: Cache Android Emulator and API 35 system image
         id: android-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             /usr/local/lib/android/sdk/emulator
@@ -28,12 +28,20 @@ jobs:
           key: android-camera-e2e-api35-x86_64-r1
 
       - name: Install Android Emulator packages
+        id: android-install
         shell: bash
         run: |
           set -euo pipefail
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          sdkmanager_status=${PIPESTATUS[1]}
+          set -o pipefail
+          if [[ "$sdkmanager_status" -ne 0 ]]; then
+            echo "sdkmanager --licenses failed with exit $sdkmanager_status" >&2
+            exit "$sdkmanager_status"
+          fi
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
             "emulator" \
             "system-images;android-35;google_apis;x86_64"
@@ -46,6 +54,15 @@ jobs:
           AVD_CONFIG="$HOME/.android/avd/qtscrcpy-camera-e2e.avd/config.ini"
           grep -q '^hw.camera.back=' "$AVD_CONFIG" || printf '\nhw.camera.back=virtualscene\n' >> "$AVD_CONFIG"
           grep -q '^hw.camera.front=' "$AVD_CONFIG" || printf 'hw.camera.front=emulated\n' >> "$AVD_CONFIG"
+
+      - name: Save Android Emulator and API 35 system image cache
+        if: steps.android-install.outcome == 'success' && steps.android-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/emulator
+            /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64
+          key: android-camera-e2e-api35-x86_64-r1
 
       - name: Start headless AVD
         shell: bash
