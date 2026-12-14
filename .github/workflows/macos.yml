@@ -1,6 +1,10 @@
 name: MacOS
 on: 
   push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
     paths:
       - 'QtScrcpy/**'
       - '!QtScrcpy/res/**'

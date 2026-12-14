@@ -249,8 +249,10 @@ int runTests()
     ok &= require(localVideoPathFromClipboard(&clipboardTextFile).isEmpty(),
                   "does not route an ordinary copied text file into video playback");
     if (QFileInfo(videoFixture).isFile()) {
-        ClipboardCameraSceneAction videoAction(QCoreApplication::applicationFilePath());
         ActionResult videoResult;
+        QList<QJsonObject> videoCalls;
+        {
+        ClipboardCameraSceneAction videoAction(QCoreApplication::applicationFilePath());
         QEventLoop videoLoop;
         QTimer videoStopTimer;
         videoStopTimer.setSingleShot(true);
@@ -271,7 +273,16 @@ int runTests()
             videoLoop.exec();
         }
 
-        const QList<QJsonObject> videoCalls = readCalls(fakeAdbLog);
+        videoCalls = readCalls(fakeAdbLog);
+        bool retainedForRenderer = true;
+        for (const QJsonObject &call : videoCalls) {
+            const QJsonArray arguments = call.value(QStringLiteral("arguments")).toArray();
+            if (arguments.size() == 6 && arguments.at(3).toString() == QStringLiteral("virtualscene-image")) {
+                retainedForRenderer &= QFileInfo(arguments.last().toString()).isFile();
+            }
+        }
+        ok &= require(retainedForRenderer, "keeps submitted PNGs available after the console acknowledges them");
+        } // The action owns and removes retained files on destruction.
         if (!videoResult.completed || !videoResult.success || videoCalls.isEmpty()) {
             std::cerr << "Video playback diagnostic: completed=" << videoResult.completed
                       << ", success=" << videoResult.success
@@ -307,7 +318,7 @@ int runTests()
         ok &= require(videoPositionCalls == 1,
                       "positions the emulator camera once and leaves it in place during playback");
         ok &= require(temporaryFramesRemoved,
-                      "removes temporary frame images after playback stops");
+                      "removes retained frame images when the action is destroyed");
     }
 
     const int callsBeforePhysicalDevice = readCalls(fakeAdbLog).size();

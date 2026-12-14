@@ -131,6 +131,20 @@ def median_frame(frames):
     )
 
 
+def scene_transitions(frames, threshold=8.0):
+    """Count visible changes, ignoring the camera's small frame-to-frame noise."""
+    if not frames:
+        return 0
+    reference = frames[0]
+    transitions = 0
+    for frame in frames[1:]:
+        delta = sum(abs(a - b) for a, b in zip(reference, frame)) / GRID_BYTES
+        if delta >= threshold:
+            transitions += 1
+            reference = frame
+    return transitions
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--adb", required=True)
@@ -140,6 +154,7 @@ def main():
     parser.add_argument("--probe-apk", required=True)
     parser.add_argument("--work-dir", required=True)
     parser.add_argument("--result", required=True)
+    parser.add_argument("--emulator-log")
     args = parser.parse_args()
 
     adb = str(Path(args.adb).resolve())
@@ -211,6 +226,13 @@ def main():
         result["camera_cli_stderr"] = stderr[-3000:]
         if cli_process.returncode != 0:
             raise RuntimeError(f"camera CLI failed ({cli_process.returncode})\n{stdout}\n{stderr}")
+        if args.emulator_log:
+            log = Path(args.emulator_log).read_text(encoding="utf-8", errors="replace")
+            failed_loads = sum("loadPNG: Failed to open file" in line and "QtScrcpy-camera-scene-" in line
+                               for line in log.splitlines())
+            result["scene_png_load_failures"] = failed_loads
+            if failed_loads:
+                raise RuntimeError(f"emulator could not open {failed_loads} submitted scene PNGs")
 
         rows = probe_csv(adb)
         (work / "camera-probe.csv").write_text("\n".join(",".join(row) for row in rows) + "\n",
@@ -223,16 +245,18 @@ def main():
         during = median_frame(video_frames)
         mean_abs_delta = sum(abs(a - b) for a, b in zip(before, during)) / GRID_BYTES
         video_unique = len(set(video_frames))
+        visible_transitions = scene_transitions(video_frames)
         result.update({
             "baseline_camera_frames": len(baseline),
             "video_camera_frames": len(video_frames),
             "video_distinct_camera_samples": video_unique,
+            "video_visible_transitions": visible_transitions,
             "mean_luma_delta_from_static_baseline": round(mean_abs_delta, 3),
         })
         if mean_abs_delta < 8.0:
             raise RuntimeError(f"camera feed did not visibly change with video (mean luma delta {mean_abs_delta:.3f})")
-        if video_unique < 2:
-            raise RuntimeError(f"camera feed remained static during video ({video_unique} distinct samples)")
+        if visible_transitions < 3:
+            raise RuntimeError(f"camera feed did not show continuous video ({visible_transitions} visible transitions)")
         result["status"] = "passed"
         result_path.parent.mkdir(parents=True, exist_ok=True)
         result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

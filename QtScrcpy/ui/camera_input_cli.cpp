@@ -85,7 +85,12 @@ int main(int argc, char *argv[])
         QTextStream(success ? stdout : stderr) << message << '\n';
         completed = true;
         exitCode = success ? 0 : 1;
-        app.exit(exitCode);
+        if (success) {
+            // Let the emulator's asynchronous renderer consume the last submitted PNGs.
+            QTimer::singleShot(4200, &app, [&app, exitCode]() { app.exit(exitCode); });
+        } else {
+            app.exit(exitCode);
+        }
     });
 
     action.setCameraSceneVideo(parser.value(videoOption), parser.value(serialOption));

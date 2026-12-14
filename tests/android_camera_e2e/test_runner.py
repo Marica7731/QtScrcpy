@@ -10,6 +10,13 @@ SPEC.loader.exec_module(RUNNER)
 
 
 class ProbeCsvTests(unittest.TestCase):
+    def test_visible_transitions_ignore_noise_but_detect_scene_changes(self):
+        dark = bytes([32]) * RUNNER.GRID_BYTES
+        noise = bytes([34]) * RUNNER.GRID_BYTES
+        bright = bytes([200]) * RUNNER.GRID_BYTES
+        self.assertEqual(RUNNER.scene_transitions([dark, noise, dark]), 0)
+        self.assertEqual(RUNNER.scene_transitions([dark, bright, noise, bright]), 3)
+
     def test_ready_frames_and_markers_are_parsed(self):
         import base64
         frame = base64.b64encode(b"A" * RUNNER.GRID_BYTES).decode("ascii")

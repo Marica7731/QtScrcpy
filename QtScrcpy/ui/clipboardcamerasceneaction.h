@@ -3,6 +3,7 @@
 
 #include <QImage>
 #include <QElapsedTimer>
+#include <QList>
 #include <QObject>
 #include <QProcess>
 #include <QStringList>
@@ -45,6 +46,8 @@ private:
     void startAdbCommand(Stage stage, const QStringList &arguments);
     bool saveSceneImage(const QImage &image, bool videoFrame);
     void removeSceneImage();
+    void retainSceneImage();
+    void cleanupSceneFiles();
     void scheduleNextVideoFrame();
     void complete(bool success, const QString &message);
     QString processFailureMessage(const QByteArray &output) const;
@@ -54,6 +57,15 @@ private:
     QString m_cameraPositionMacro;
     QString m_videoPath;
     std::unique_ptr<QTemporaryFile> m_imageFile;
+    struct SceneFile {
+        QString path;
+        qint64 expiresAt;
+        qint64 bytes;
+    };
+    QList<SceneFile> m_sceneFiles;
+    QElapsedTimer m_sceneClock;
+    QTimer m_sceneCleanup;
+    qint64 m_sceneBytes = 0;
     QProcess m_process;
     QTimer m_timeout;
     QTimer m_nextVideoFrame;

@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QFileInfo>
 #include <QImageWriter>
 #include <QMetaObject>
@@ -16,6 +17,10 @@ namespace
 {
 const qint64 MAX_IMAGE_PIXELS = 32LL * 1024LL * 1024LL;
 const qint64 MAX_IMAGE_BYTES = 20LL * 1024LL * 1024LL;
+const qint64 MAX_RETAINED_SCENE_BYTES = 128LL * 1024LL * 1024LL;
+const int MAX_RETAINED_SCENE_FILES = 64;
+// The emulator acknowledges the console command before its renderer opens the PNG.
+const int SCENE_FILE_LIFETIME_MS = 4000;
 
 QString videoFormText(const char *source)
 {
@@ -31,8 +36,11 @@ bool isAndroidEmulator(const QString &serial)
 } // namespace
 
 ClipboardCameraSceneAction::ClipboardCameraSceneAction(const QString &adbPath, QObject *parent)
-    : QObject(parent), m_adbPath(adbPath), m_timeout(this), m_nextVideoFrame(this)
+    : QObject(parent), m_adbPath(adbPath), m_sceneCleanup(this), m_timeout(this), m_nextVideoFrame(this)
 {
+    m_sceneClock.start();
+    m_sceneCleanup.setSingleShot(true);
+    connect(&m_sceneCleanup, &QTimer::timeout, this, &ClipboardCameraSceneAction::cleanupSceneFiles);
     m_process.setProcessChannelMode(QProcess::SeparateChannels);
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
             this, &ClipboardCameraSceneAction::onProcessFinished);
@@ -61,6 +69,9 @@ ClipboardCameraSceneAction::~ClipboardCameraSceneAction()
         QMetaObject::invokeMethod(m_videoFrameDecoder, "close", Qt::BlockingQueuedConnection);
         m_decoderThread.quit();
         m_decoderThread.wait();
+    }
+    for (const SceneFile &file : m_sceneFiles) {
+        QFile::remove(file.path);
     }
 }
 
@@ -285,19 +296,65 @@ void ClipboardCameraSceneAction::removeSceneImage()
     m_imageFile.reset();
 }
 
+void ClipboardCameraSceneAction::retainSceneImage()
+{
+    if (!m_imageFile) {
+        return;
+    }
+    const SceneFile file{m_imageFile->fileName(), m_sceneClock.elapsed() + SCENE_FILE_LIFETIME_MS,
+                         m_imageFile->size()};
+    m_imageFile->setAutoRemove(false);
+    m_imageFile.reset();
+    m_sceneFiles.append(file);
+    m_sceneBytes += file.bytes;
+    cleanupSceneFiles();
+}
+
+void ClipboardCameraSceneAction::cleanupSceneFiles()
+{
+    const qint64 now = m_sceneClock.elapsed();
+    for (int i = 0; i < m_sceneFiles.size();) {
+        const SceneFile &file = m_sceneFiles.at(i);
+        if (file.expiresAt <= now && (!QFileInfo::exists(file.path) || QFile::remove(file.path))) {
+            m_sceneBytes -= file.bytes;
+            m_sceneFiles.removeAt(i);
+        } else {
+            ++i;
+        }
+    }
+    if (m_sceneFiles.isEmpty()) {
+        m_sceneCleanup.stop();
+    } else {
+        const int delay = static_cast<int>(qBound<qint64>(100, m_sceneFiles.first().expiresAt - now,
+                                                          SCENE_FILE_LIFETIME_MS));
+        m_sceneCleanup.start(delay);
+    }
+}
+
 void ClipboardCameraSceneAction::scheduleNextVideoFrame()
 {
-    removeSceneImage();
     if (!m_videoPlayback) {
         return;
     }
-    const int remainingMs = qMax(0, m_videoFrameIntervalMs - static_cast<int>(m_frameTimer.elapsed()));
+    cleanupSceneFiles();
+    int remainingMs = qMax(0, m_videoFrameIntervalMs - static_cast<int>(m_frameTimer.elapsed()));
+    // Keep files available to the asynchronous renderer without growing disk usage indefinitely.
+    if (!m_sceneFiles.isEmpty() && (m_sceneFiles.size() >= MAX_RETAINED_SCENE_FILES ||
+        m_sceneBytes >= MAX_RETAINED_SCENE_BYTES - MAX_IMAGE_BYTES)) {
+        remainingMs = qMax(remainingMs, static_cast<int>(qMax<qint64>(100, m_sceneFiles.first().expiresAt - m_sceneClock.elapsed())));
+    }
     m_nextVideoFrame.start(remainingMs);
 }
 
 void ClipboardCameraSceneAction::requestNextVideoFrame()
 {
     if (!m_videoPlayback || !m_videoFrameDecoder) {
+        return;
+    }
+    cleanupSceneFiles();
+    if (!m_sceneFiles.isEmpty() && (m_sceneFiles.size() >= MAX_RETAINED_SCENE_FILES ||
+        m_sceneBytes >= MAX_RETAINED_SCENE_BYTES - MAX_IMAGE_BYTES)) {
+        m_nextVideoFrame.start(100);
         return;
     }
     if (!QMetaObject::invokeMethod(m_videoFrameDecoder, "decodeNextFrame", Qt::QueuedConnection)) {
@@ -372,6 +429,7 @@ void ClipboardCameraSceneAction::onProcessFinished(int exitCode, QProcess::ExitS
     const bool processOk = !m_timedOut && exitStatus == QProcess::NormalExit && exitCode == 0 && !consoleError;
     if (processOk) {
         if (m_stage == Stage::SetScene) {
+            retainSceneImage();
             if (m_videoPlayback && m_cameraPositioned) {
                 scheduleNextVideoFrame();
                 return;

@@ -186,6 +186,7 @@ jobs:
             --sdk-root "$ANDROID_HOME" \
             --video tests/fixtures/clipboard-camera-loop.mp4 \
             --probe-apk "$CAMERA_PROBE_APK" \
+            --emulator-log "$RUNNER_TEMP/qtscrcpy-emulator.log" \
             --work-dir "$RUNNER_TEMP/qtscrcpy-camera-e2e" \
             --result "$RUNNER_TEMP/qtscrcpy-camera-e2e/result.json"
 
