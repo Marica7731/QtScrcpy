@@ -145,6 +145,13 @@ if not %errorlevel%==0 (
     echo "MSVC runtime deployment failed"
     goto return
 )
+echo "QR test runtime directory: %qr_test_dir%"
+dir /s /b "%qr_test_dir%"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_qr_test_runtime.ps1" -RuntimeDirectory "%qr_test_dir%" -Executable "%qr_test_exe%"
+if not %errorlevel%==0 (
+    echo "QR test runtime has unresolved imports"
+    goto return
+)
 
 ctest --test-dir . -C %build_mode% --output-on-failure --timeout 90
 if not %errorlevel%==0 (
