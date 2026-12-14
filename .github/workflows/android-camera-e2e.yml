@@ -56,21 +56,34 @@ jobs:
           key: android-camera-e2e-api35-x86_64-r1
 
       - name: Create API 35 virtual device
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
+          ANDROID_USER_HOME: ${{ runner.temp }}/android-user
         shell: bash
         run: |
           set -euo pipefail
           AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
-          mkdir -p "$HOME/.android"
+          mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME/avd"
           printf 'no\n' | "$AVDMANAGER" create avd \
             --name qtscrcpy-camera-e2e \
             --package "system-images;android-35;google_apis;x86_64" \
             --device pixel_2 \
             --force
-          AVD_CONFIG="$HOME/.android/avd/qtscrcpy-camera-e2e.avd/config.ini"
+          AVD_CONFIG="$ANDROID_AVD_HOME/qtscrcpy-camera-e2e.avd/config.ini"
+          if [[ ! -f "$AVD_CONFIG" ]]; then
+            "$AVDMANAGER" list avd
+            find "$ANDROID_AVD_HOME" -maxdepth 5 -type f -name config.ini -print
+            find "$ANDROID_USER_HOME" -maxdepth 6 -type f \( -name config.ini -o -name 'qtscrcpy-camera-e2e.ini' \) -print
+            echo "AVD config not created: $AVD_CONFIG" >&2
+            exit 1
+          fi
           grep -q '^hw.camera.back=' "$AVD_CONFIG" || printf '\nhw.camera.back=virtualscene\n' >> "$AVD_CONFIG"
           grep -q '^hw.camera.front=' "$AVD_CONFIG" || printf 'hw.camera.front=emulated\n' >> "$AVD_CONFIG"
 
       - name: Start headless AVD
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
+          ANDROID_USER_HOME: ${{ runner.temp }}/android-user
         shell: bash
         run: |
           set -euo pipefail
