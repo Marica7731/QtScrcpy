@@ -16,7 +16,7 @@ echo ENV_QT_PATH %ENV_QT_PATH%
 
 :: 获取脚本绝对路径
 set script_path=%~dp0
-for %%I in ("%~dp0check_qr_test_runtime.ps1") do set "qr_runtime_check_script=%%~fI"
+for %%I in ("%~dp0check_camera_scene_test_runtime.ps1") do set "camera_scene_runtime_check_script=%%~fI"
 :: 进入脚本所在目录,因为这会影响脚本中执行的程序的工作目录
 set old_cd=%cd%
 cd /d %~dp0
@@ -123,16 +123,16 @@ if not %errorlevel%==0 (
     goto return
 )
 
-set "qr_test_dir=%temp_path%\QtScrcpy\qr-device-smoke"
-set "qr_test_exe=%qr_test_dir%\QtScrcpyQrTests.exe"
+set "camera_scene_test_dir=%temp_path%\QtScrcpy\camera-scene-smoke"
+set "camera_scene_test_exe=%camera_scene_test_dir%\QtScrcpyCameraSceneTests.exe"
 set "qt_deploy=%qt_bin_path%\windeployqt.exe"
 if not exist "%qt_deploy%" (
     echo "windeployqt not found: %qt_deploy%"
     goto return
 )
-"%qt_deploy%" --compiler-runtime --no-translations --dir "%qr_test_dir%" "%qr_test_exe%"
+"%qt_deploy%" --compiler-runtime --no-translations --dir "%camera_scene_test_dir%" "%camera_scene_test_exe%"
 if not %errorlevel%==0 (
-    echo "QR test runtime deployment failed"
+    echo "Camera scene test runtime deployment failed"
     goto return
 )
 
@@ -141,22 +141,22 @@ if not exist "%msvc_crt_dir%\vcruntime140.dll" (
     echo "MSVC runtime files not found: %msvc_crt_dir%"
     goto return
 )
-copy /y "%msvc_crt_dir%\*.dll" "%qr_test_dir%\" >nul
+copy /y "%msvc_crt_dir%\*.dll" "%camera_scene_test_dir%\" >nul
 if not %errorlevel%==0 (
     echo "MSVC runtime deployment failed"
     goto return
 )
-echo "QR test runtime directory: %qr_test_dir%"
-dir /s /b "%qr_test_dir%"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%qr_runtime_check_script%" -RuntimeDirectory "%qr_test_dir%" -Executable "%qr_test_exe%"
+echo "Camera scene test runtime directory: %camera_scene_test_dir%"
+dir /s /b "%camera_scene_test_dir%"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%camera_scene_runtime_check_script%" -RuntimeDirectory "%camera_scene_test_dir%" -Executable "%camera_scene_test_exe%"
 if not %errorlevel%==0 (
-    echo "QR test runtime has unresolved imports"
+    echo "Camera scene test runtime has unresolved imports"
     goto return
 )
 
 ctest --test-dir . -C %build_mode% --output-on-failure --timeout 90
 if not %errorlevel%==0 (
-    echo "QR regression tests failed"
+    echo "Camera scene regression tests failed"
     goto return
 )
 

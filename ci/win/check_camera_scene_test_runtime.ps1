@@ -42,4 +42,4 @@ if ($missing.Count -gt 0) {
     exit 1
 }
 
-Write-Host "Resolved imports for $($binaryFiles.Count) QR test runtime binaries."
+Write-Host "Resolved imports for $($binaryFiles.Count) camera scene test runtime binaries."

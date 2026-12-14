@@ -25,7 +25,7 @@
 #endif
 
 #include "config.h"
-#include "clipboardqraction.h"
+#include "clipboardcamerasceneaction.h"
 #include "iconhelper.h"
 #include "qyuvopenglwidget.h"
 #include "toolform.h"
@@ -517,20 +517,20 @@ void VideoForm::installShortcut()
             return;
         }
         const QMimeData *mimeData = QApplication::clipboard()->mimeData();
-        if (Config::getInstance().scanQrOnImagePaste() && mimeData && mimeData->hasImage()) {
+        if (Config::getInstance().placeClipboardImageInEmulatorScene() && mimeData && mimeData->hasImage()) {
             const QVariant imageData = mimeData->imageData();
             QImage image = qvariant_cast<QImage>(imageData);
             if (image.isNull() && imageData.canConvert<QPixmap>()) {
                 image = qvariant_cast<QPixmap>(imageData).toImage();
             }
-            if (!m_clipboardQrAction) {
-                m_clipboardQrAction = new ClipboardQrAction(AdbProcessImpl::getAdbPath(), this);
-                connect(m_clipboardQrAction, &ClipboardQrAction::finished, this,
+            if (!m_clipboardCameraSceneAction) {
+                m_clipboardCameraSceneAction = new ClipboardCameraSceneAction(AdbProcessImpl::getAdbPath(), this);
+                connect(m_clipboardCameraSceneAction, &ClipboardCameraSceneAction::finished, this,
                         [this](bool, const QString &message) {
                     QToolTip::showText(QCursor::pos(), message, this, QRect(), 4000);
                 });
             }
-            m_clipboardQrAction->scanAndOpen(image, m_serial);
+            m_clipboardCameraSceneAction->setCameraSceneImage(image, m_serial);
             return;
         }
         emit device->setDeviceClipboard();

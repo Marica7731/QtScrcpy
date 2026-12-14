@@ -91,12 +91,12 @@ jobs:
         run: |
           call python ci\generate-version.py
           call "ci\win\build_for_win.bat" RelWithDebInfo ${{ matrix.msvc-arch }}
-      - name: Prepare QR device smoke tool
+      - name: Prepare camera scene smoke tool
         shell: pwsh
         run: |
-          $testExe = Join-Path $env:GITHUB_WORKSPACE 'ci/build_temp/QtScrcpy/qr-device-smoke/QtScrcpyQrTests.exe'
-          $deployDir = Join-Path $env:GITHUB_WORKSPACE 'ci/build/qr-device-smoke'
-          if (-not (Test-Path -LiteralPath $testExe)) { throw "QR test executable not found: $testExe" }
+          $testExe = Join-Path $env:GITHUB_WORKSPACE 'ci/build_temp/QtScrcpy/camera-scene-smoke/QtScrcpyCameraSceneTests.exe'
+          $deployDir = Join-Path $env:GITHUB_WORKSPACE 'ci/build/camera-scene-smoke'
+          if (-not (Test-Path -LiteralPath $testExe)) { throw "Camera scene test executable not found: $testExe" }
           New-Item -ItemType Directory -Force -Path $deployDir | Out-Null
           $qtDeploy = Join-Path $env:QT_ROOT_DIR 'bin/windeployqt.exe'
           & $qtDeploy --compiler-runtime --dir $deployDir --no-translations $testExe
@@ -106,14 +106,14 @@ jobs:
           if (-not $testRuntime) { throw "Runtime DLLs were not deployed beside the tested executable: $testDir" }
           Copy-Item -LiteralPath $testRuntime.FullName -Destination $deployDir -Force
           Copy-Item -LiteralPath $testExe -Destination $deployDir
-          $smokeZip = Join-Path $env:GITHUB_WORKSPACE 'ci/build/QtScrcpyQrDeviceSmoke.zip'
+          $smokeZip = Join-Path $env:GITHUB_WORKSPACE 'ci/build/QtScrcpyCameraSceneSmoke.zip'
           Compress-Archive -Path (Join-Path $deployDir '*') -DestinationPath $smokeZip -Force
           Get-FileHash -LiteralPath $smokeZip -Algorithm SHA256
-      - name: Upload QR device smoke tool
+      - name: Upload camera scene smoke tool
         uses: actions/upload-artifact@v4
         with:
-          name: QtScrcpy-QR-device-smoke
-          path: ci\build\QtScrcpyQrDeviceSmoke.zip
+          name: QtScrcpy-camera-scene-smoke
+          path: ci\build\QtScrcpyCameraSceneSmoke.zip
           retention-days: 2
       # 获取ref最后一个/后的内容
       - name: Get the version

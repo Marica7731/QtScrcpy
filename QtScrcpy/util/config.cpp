@@ -239,14 +239,15 @@ void Config::setScreenshotShortcut(const QString &shortcut)
     emit screenshotShortcutChanged(shortcut);
 }
 
-bool Config::scanQrOnImagePaste() const
+bool Config::placeClipboardImageInEmulatorScene() const
 {
+    // Keep the old settings key so existing user preferences remain intact.
     return m_userData->value(QStringLiteral("common/ScanQrOnImagePaste"), true).toBool();
 }
 
-void Config::setScanQrOnImagePaste(bool enabled)
+void Config::setPlaceClipboardImageInEmulatorScene(bool enabled)
 {
-    if (enabled == scanQrOnImagePaste()) {
+    if (enabled == placeClipboardImageInEmulatorScene()) {
         return;
     }
     m_userData->setValue(QStringLiteral("common/ScanQrOnImagePaste"), enabled);

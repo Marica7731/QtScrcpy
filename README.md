@@ -222,7 +222,7 @@ Note: it is not necessary to keep your Android device connected via USB after yo
 
     - `Ctrl + c` copies the device clipboard to the computer clipboard;
     - `Ctrl + Shift + v` copies the computer clipboard to the device clipboard;
-    - `Ctrl + v` pastes clipboard text as before. When the clipboard contains an image and **Scan QR codes from clipboard images with Ctrl+V** is enabled in settings (enabled by default), QR codes are decoded locally: links are opened on the connected phone, while other QR payloads are saved under `/sdcard/Pictures/QtScrcpy` for manual recognition in Gallery. Images without a QR code are reported and are not pasted as text.
+    - `Ctrl + v` pastes clipboard text as before. When **Place clipboard images in the Android Emulator camera scene with Ctrl+V** is enabled, an image is placed on the Android Emulator virtual scene and the camera is moved to it; the scanner app then sees it through Camera2. This requires an AVD with its back camera set to `environment` and the Android Emulator SDK macro. Standard physical Android devices do not allow a desktop app to replace camera input because Android requires a system-signed camera injector. The app does not decode QR codes, open links, or save images to Gallery. Clipboard video playback is not supported by this shortcut yet.
 - Group control
 - Sync device speaker sound to the computer (based on [sndcpy](https://github.com/rom1v/sndcpy), Android 10+ only)
 

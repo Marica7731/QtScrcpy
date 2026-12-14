@@ -443,25 +443,27 @@
         <source>file does not exist</source>
         <translation>ファイルが存在しません</translation>
     </message>
-    <message><source>A QR image is already being processed</source><translation>QR画像を処理中です</translation></message>
+    <message><source>A clipboard camera image is already being sent</source><translation>クリップボードのカメラ画像を送信中です</translation></message>
     <message><source>Clipboard image is too large or cannot be read</source><translation>クリップボードの画像が大きすぎるか、読み取れません</translation></message>
-    <message><source>No QR code found in the clipboard image</source><translation>クリップボード画像にQRコードが見つかりません</translation></message>
-    <message><source>More than one QR code found; use an image with one QR code</source><translation>複数のQRコードが見つかりました。1つだけ含む画像を使用してください</translation></message>
     <message><source>No connected device is available</source><translation>接続済みのデバイスがありません</translation></message>
     <message><source>ADB executable path is not configured</source><translation>ADB 実行ファイルのパスが設定されていません</translation></message>
-    <message><source>Could not encode the QR image for the phone</source><translation>スマートフォン用のQR画像をエンコードできません</translation></message>
-    <message><source>The QR image is too large to send to the phone</source><translation>QR画像が大きすぎてスマートフォンに送信できません</translation></message>
-    <message><source>Could not verify the QR image saved on the phone</source><translation>スマートフォンに保存したQR画像を確認できません</translation></message>
-    <message><source>Opened on phone: %1</source><translation>スマートフォンで開きました: %1</translation></message>
-    <message><source>QR image saved to %1; open Gallery to scan it</source><translation>QR画像を%1に保存しました。ギャラリーで読み取ってください</translation></message>
-    <message><source>QR image was saved, but the Gallery refresh did not finish</source><translation>QR画像は保存されましたが、ギャラリーの更新が完了しませんでした</translation></message>
-    <message><source>Could not save the QR image to the phone</source><translation>QR画像をスマートフォンに保存できませんでした</translation></message>
-    <message><source>Saving the QR image to the phone timed out</source><translation>QR画像のスマートフォンへの保存がタイムアウトしました</translation></message>
+    <message><source>Could not encode the clipboard image as PNG</source><translation>クリップボード画像をPNGにエンコードできません</translation></message>
+    <message><source>Clipboard image exceeds the 20 MiB limit</source><translation>クリップボード画像が20 MiBの上限を超えています</translation></message>
+    <message><source>Camera input replacement is unavailable on physical devices; Android requires a system-signed camera injector</source><translation>通常の実機ではカメラ入力を置き換えられません。Androidではシステム署名の注入アプリが必要です</translation></message>
+    <message><source>Android Emulator rejected the camera command</source><translation>Android Emulatorがカメラコマンドを拒否しました</translation></message>
+    <message><source>Android Emulator rejected the camera command: %1</source><translation>Android Emulatorがカメラコマンドを拒否しました: %1</translation></message>
+    <message><source>Clipboard image placed in the Android Emulator camera scene</source><translation>クリップボード画像をAndroid Emulatorのカメラシーンに配置しました</translation></message>
+    <message><source>Updating the Android Emulator camera scene timed out</source><translation>Android Emulatorのカメラシーン更新がタイムアウトしました</translation></message>
+    <message><source>Positioning the Android Emulator camera timed out after updating the scene</source><translation>シーン更新後のAndroid Emulatorカメラ位置設定がタイムアウトしました</translation></message>
+    <message><source>Camera scene was updated, but the emulator camera could not be positioned: %1</source><translation>シーンは更新されましたが、エミュレータカメラを位置設定できませんでした: %1</translation></message>
+    <message><source>Scene updated, but ADB could not position the emulator camera</source><translation>シーンは更新されましたが、ADBでエミュレータカメラを位置設定できませんでした</translation></message>
+    <message><source>Android Emulator SDK macro Walk_to_image_room was not found; set ANDROID_SDK_ROOT or ANDROID_HOME</source><translation>Android Emulator SDKマクロ Walk_to_image_room が見つかりません。ANDROID_SDK_ROOTまたはANDROID_HOMEを設定してください</translation></message>
+    <message><source>Could not start ADB to update the emulator camera scene</source><translation>カメラシーン更新用のADBを起動できませんでした</translation></message>
 </context>
 <context>
     <name>Widget</name>
-    <message><source>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</source><translation>有効にすると、Ctrl+Vでクリップボード画像をローカルでスキャンします。リンクはスマートフォンで開き、その他のQRコードはPicturesに保存します。</translation></message>
-    <message><source>Scan QR codes from clipboard images with Ctrl+V</source><translation>Ctrl+Vでクリップボード画像のQRコードをスキャン</translation></message>
+    <message><source>When enabled, Ctrl+V places clipboard images in the Android Emulator virtual scene and moves its camera there. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. Standard physical Android devices do not support camera replacement.</source><translation>有効にすると Ctrl+V でクリップボード画像を Android Emulator の仮想シーンに配置し、カメラを画像の位置へ移動します。背面カメラが environment の AVD と Android Emulator SDK マクロが必要です。通常の実機ではカメラを置き換えられません。</translation></message>
+    <message><source>Place clipboard images in the Android Emulator camera scene with Ctrl+V</source><translation>Ctrl+Vでクリップボード画像をAndroid Emulatorのカメラシーンに配置</translation></message>
     <message>
         <source>Wireless</source>
         <translation>ワイヤレス</translation>

@@ -443,25 +443,27 @@
         <source>file does not exist</source>
         <translation>文件不存在</translation>
     </message>
-    <message><source>A QR image is already being processed</source><translation>二维码图片正在处理中</translation></message>
+    <message><source>A clipboard camera image is already being sent</source><translation>剪贴板相机画面正在发送</translation></message>
     <message><source>Clipboard image is too large or cannot be read</source><translation>剪贴板图片过大或无法读取</translation></message>
-    <message><source>No QR code found in the clipboard image</source><translation>剪贴板图片中未识别到二维码</translation></message>
-    <message><source>More than one QR code found; use an image with one QR code</source><translation>识别到多个二维码，请使用只包含一个二维码的图片</translation></message>
     <message><source>No connected device is available</source><translation>没有可用的已连接设备</translation></message>
     <message><source>ADB executable path is not configured</source><translation>未配置 ADB 可执行文件路径</translation></message>
-    <message><source>Could not encode the QR image for the phone</source><translation>无法为手机生成二维码图片</translation></message>
-    <message><source>The QR image is too large to send to the phone</source><translation>二维码图片过大，无法发送到手机</translation></message>
-    <message><source>Could not verify the QR image saved on the phone</source><translation>无法校验保存到手机的二维码图片</translation></message>
-    <message><source>Opened on phone: %1</source><translation>已在手机上打开：%1</translation></message>
-    <message><source>QR image saved to %1; open Gallery to scan it</source><translation>二维码图片已保存到 %1，请在相册中识别</translation></message>
-    <message><source>QR image was saved, but the Gallery refresh did not finish</source><translation>二维码图片已保存，但相册刷新未完成</translation></message>
-    <message><source>Could not save the QR image to the phone</source><translation>无法将二维码图片保存到手机</translation></message>
-    <message><source>Saving the QR image to the phone timed out</source><translation>保存二维码图片到手机超时</translation></message>
+    <message><source>Could not encode the clipboard image as PNG</source><translation>无法将剪贴板图片编码为 PNG</translation></message>
+    <message><source>Clipboard image exceeds the 20 MiB limit</source><translation>剪贴板图片超过 20 MiB 限制</translation></message>
+    <message><source>Camera input replacement is unavailable on physical devices; Android requires a system-signed camera injector</source><translation>普通实体机不支持替换相机画面；Android 要求注入器具有系统签名</translation></message>
+    <message><source>Android Emulator rejected the camera command</source><translation>Android 模拟器拒绝了相机命令</translation></message>
+    <message><source>Android Emulator rejected the camera command: %1</source><translation>Android 模拟器拒绝了相机命令：%1</translation></message>
+    <message><source>Clipboard image placed in the Android Emulator camera scene</source><translation>剪贴板图片已放入 Android 模拟器相机画面</translation></message>
+    <message><source>Updating the Android Emulator camera scene timed out</source><translation>更新 Android 模拟器相机画面超时</translation></message>
+    <message><source>Positioning the Android Emulator camera timed out after updating the scene</source><translation>相机画面已更新，但定位 Android 模拟器相机超时</translation></message>
+    <message><source>Camera scene was updated, but the emulator camera could not be positioned: %1</source><translation>相机画面已更新，但无法定位模拟器相机：%1</translation></message>
+    <message><source>Scene updated, but ADB could not position the emulator camera</source><translation>相机画面已更新，但 ADB 无法定位模拟器相机</translation></message>
+    <message><source>Android Emulator SDK macro Walk_to_image_room was not found; set ANDROID_SDK_ROOT or ANDROID_HOME</source><translation>未找到 Android 模拟器 SDK 宏 Walk_to_image_room；请设置 ANDROID_SDK_ROOT 或 ANDROID_HOME</translation></message>
+    <message><source>Could not start ADB to update the emulator camera scene</source><translation>无法启动 ADB 更新模拟器相机画面</translation></message>
 </context>
 <context>
     <name>Widget</name>
-    <message><source>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</source><translation>开启后，Ctrl+V 会在本地扫描剪贴板图片；链接在手机上打开，其他二维码保存到 Pictures。</translation></message>
-    <message><source>Scan QR codes from clipboard images with Ctrl+V</source><translation>使用 Ctrl+V 扫描剪贴板图片二维码</translation></message>
+    <message><source>When enabled, Ctrl+V places clipboard images in the Android Emulator virtual scene and moves its camera there. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. Standard physical Android devices do not support camera replacement.</source><translation>开启后，Ctrl+V 会将剪贴板图片放入 Android 模拟器虚拟场景并把相机移到图片前；需要后置摄像头设为 environment 的 AVD 和 Android Emulator SDK 宏。普通实体机不支持相机替换。</translation></message>
+    <message><source>Place clipboard images in the Android Emulator camera scene with Ctrl+V</source><translation>使用 Ctrl+V 将剪贴板图片放入 Android 模拟器相机画面</translation></message>
     <message>
         <source>Wireless</source>
         <translation>无线</translation>

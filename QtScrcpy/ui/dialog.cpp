@@ -118,9 +118,9 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
         Config::getInstance().setScreenshotShortcut(ui->shotShortcutEdit->keySequence().toString(QKeySequence::PortableText));
     });
     connect(ui->shotQualitySpin, QOverload<int>::of(&QSpinBox::valueChanged), this, [this](int) { applyScreenshotOptions(); });
-    ui->scanQrOnImagePasteCheck->setChecked(Config::getInstance().scanQrOnImagePaste());
-    connect(ui->scanQrOnImagePasteCheck, &QCheckBox::toggled, this, [](bool enabled) {
-        Config::getInstance().setScanQrOnImagePaste(enabled);
+    ui->clipboardCameraSceneCheck->setChecked(Config::getInstance().placeClipboardImageInEmulatorScene());
+    connect(ui->clipboardCameraSceneCheck, &QCheckBox::toggled, this, [](bool enabled) {
+        Config::getInstance().setPlaceClipboardImageInEmulatorScene(enabled);
     });
 
     // Intel Mac 上如果配置文件遗留 decodeMode=1，强制重置为 0

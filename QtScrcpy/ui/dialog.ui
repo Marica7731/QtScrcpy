@@ -553,12 +553,12 @@
            <property name="rightMargin"><number>0</number></property>
            <property name="bottomMargin"><number>0</number></property>
            <item>
-            <widget class="QCheckBox" name="scanQrOnImagePasteCheck">
+            <widget class="QCheckBox" name="clipboardCameraSceneCheck">
              <property name="toolTip">
-              <string>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</string>
+              <string>When enabled, Ctrl+V places clipboard images in the Android Emulator virtual scene and moves its camera there. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. Standard physical Android devices do not support camera replacement.</string>
              </property>
              <property name="text">
-              <string>Scan QR codes from clipboard images with Ctrl+V</string>
+              <string>Place clipboard images in the Android Emulator camera scene with Ctrl+V</string>
              </property>
             </widget>
            </item>

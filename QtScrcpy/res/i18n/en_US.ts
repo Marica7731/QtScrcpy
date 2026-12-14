@@ -443,25 +443,27 @@
         <source>file does not exist</source>
         <translation>file does not exist</translation>
     </message>
-    <message><source>A QR image is already being processed</source><translation>A QR image is already being processed</translation></message>
+    <message><source>A clipboard camera image is already being sent</source><translation>A clipboard camera image is already being sent</translation></message>
     <message><source>Clipboard image is too large or cannot be read</source><translation>Clipboard image is too large or cannot be read</translation></message>
-    <message><source>No QR code found in the clipboard image</source><translation>No QR code found in the clipboard image</translation></message>
-    <message><source>More than one QR code found; use an image with one QR code</source><translation>More than one QR code found; use an image with one QR code</translation></message>
     <message><source>No connected device is available</source><translation>No connected device is available</translation></message>
     <message><source>ADB executable path is not configured</source><translation>ADB executable path is not configured</translation></message>
-    <message><source>Could not encode the QR image for the phone</source><translation>Could not encode the QR image for the phone</translation></message>
-    <message><source>The QR image is too large to send to the phone</source><translation>The QR image is too large to send to the phone</translation></message>
-    <message><source>Could not verify the QR image saved on the phone</source><translation>Could not verify the QR image saved on the phone</translation></message>
-    <message><source>Opened on phone: %1</source><translation>Opened on phone: %1</translation></message>
-    <message><source>QR image saved to %1; open Gallery to scan it</source><translation>QR image saved to %1; open Gallery to scan it</translation></message>
-    <message><source>QR image was saved, but the Gallery refresh did not finish</source><translation>QR image was saved, but the Gallery refresh did not finish</translation></message>
-    <message><source>Could not save the QR image to the phone</source><translation>Could not save the QR image to the phone</translation></message>
-    <message><source>Saving the QR image to the phone timed out</source><translation>Saving the QR image to the phone timed out</translation></message>
+    <message><source>Could not encode the clipboard image as PNG</source><translation>Could not encode the clipboard image as PNG</translation></message>
+    <message><source>Clipboard image exceeds the 20 MiB limit</source><translation>Clipboard image exceeds the 20 MiB limit</translation></message>
+    <message><source>Camera input replacement is unavailable on physical devices; Android requires a system-signed camera injector</source><translation>Camera input replacement is unavailable on physical devices; Android requires a system-signed camera injector</translation></message>
+    <message><source>Android Emulator rejected the camera command</source><translation>Android Emulator rejected the camera command</translation></message>
+    <message><source>Android Emulator rejected the camera command: %1</source><translation>Android Emulator rejected the camera command: %1</translation></message>
+    <message><source>Clipboard image placed in the Android Emulator camera scene</source><translation>Clipboard image placed in the Android Emulator camera scene</translation></message>
+    <message><source>Updating the Android Emulator camera scene timed out</source><translation>Updating the Android Emulator camera scene timed out</translation></message>
+    <message><source>Positioning the Android Emulator camera timed out after updating the scene</source><translation>Positioning the Android Emulator camera timed out after updating the scene</translation></message>
+    <message><source>Camera scene was updated, but the emulator camera could not be positioned: %1</source><translation>Camera scene was updated, but the emulator camera could not be positioned: %1</translation></message>
+    <message><source>Scene updated, but ADB could not position the emulator camera</source><translation>Scene updated, but ADB could not position the emulator camera</translation></message>
+    <message><source>Android Emulator SDK macro Walk_to_image_room was not found; set ANDROID_SDK_ROOT or ANDROID_HOME</source><translation>Android Emulator SDK macro Walk_to_image_room was not found; set ANDROID_SDK_ROOT or ANDROID_HOME</translation></message>
+    <message><source>Could not start ADB to update the emulator camera scene</source><translation>Could not start ADB to update the emulator camera scene</translation></message>
 </context>
 <context>
     <name>Widget</name>
-    <message><source>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</source><translation>When enabled, Ctrl+V scans clipboard images locally; links open on the phone and other QR codes are saved to Pictures.</translation></message>
-    <message><source>Scan QR codes from clipboard images with Ctrl+V</source><translation>Scan QR codes from clipboard images with Ctrl+V</translation></message>
+    <message><source>When enabled, Ctrl+V places clipboard images in the Android Emulator virtual scene and moves its camera there. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. Standard physical Android devices do not support camera replacement.</source><translation>When enabled, Ctrl+V places clipboard images in the Android Emulator virtual scene and moves its camera there. Requires an AVD with back camera set to environment and the Android Emulator SDK macro. Standard physical Android devices do not support camera replacement.</translation></message>
+    <message><source>Place clipboard images in the Android Emulator camera scene with Ctrl+V</source><translation>Place clipboard images in the Android Emulator camera scene with Ctrl+V</translation></message>
     <message>
         <source>Wireless</source>
         <translation>Wireless</translation>
