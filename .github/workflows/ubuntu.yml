@@ -64,6 +64,11 @@ jobs:
             lsb-release \
             python3 \
             python3-pip \
+            pkg-config \
+            libavformat-dev \
+            libavcodec-dev \
+            libavutil-dev \
+            libswscale-dev \
             fuse \
             libasound2-dev
       - name: Setup FUSE

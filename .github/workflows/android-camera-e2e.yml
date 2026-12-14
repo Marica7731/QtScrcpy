@@ -2,10 +2,16 @@ name: Android Emulator Camera E2E
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional release tag to verify instead of building the current source
+        required: false
+        type: string
+        default: ''
 
 jobs:
   virtual-camera:
-    name: Verify released video frames in Camera2 preview
+    name: Verify video frames in Camera2 preview
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -13,10 +19,30 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Test Camera2 probe output parsing
         shell: bash
         run: python3 -B -m unittest discover -s tests/android_camera_e2e -p 'test_runner.py' -v
+
+      - name: Build and test current camera input source
+        if: inputs.release_tag == ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake pkg-config qtbase5-dev qtmultimedia5-dev libqt5x11extras5-dev \
+            libavformat-dev libavcodec-dev libavutil-dev libswscale-dev
+          BUILD="$RUNNER_TEMP/qt-camera-build"
+          cmake -S QtScrcpy -B "$BUILD" -DQT_DESIRED_VERSION=5 \
+            -DCMAKE_BUILD_TYPE=Release -DQT_SCRCPY_ENABLE_TESTS=ON
+          cmake --build "$BUILD" --target QtScrcpyCameraInput QtScrcpyCameraSceneTests -j 2
+          QT_QPA_PLATFORM=offscreen "$BUILD/camera-scene-smoke/QtScrcpyCameraSceneTests"
+          CAMERA_CLI="$GITHUB_WORKSPACE/output/x64/Release/QtScrcpyCameraInput"
+          test -x "$CAMERA_CLI"
+          echo "CAMERA_CLI=$CAMERA_CLI" >> "$GITHUB_ENV"
 
       - name: Cache Android Emulator and API 35 system image
         id: android-cache
@@ -116,15 +142,22 @@ jobs:
           echo "Android Emulator did not boot within 8 minutes" >&2
           exit 1
 
-      - name: Download and verify QtScrcpy v4.2.6 Linux package
+      - name: Download and verify released QtScrcpy Linux package
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         shell: bash
         run: |
           set -euo pipefail
-          APPIMAGE="$RUNNER_TEMP/QtScrcpy-ubuntu-x64-v4.2.6.AppImage"
-          curl -fL --retry 3 \
-            "https://github.com/Marica7731/QtScrcpy/releases/download/v4.2.6/QtScrcpy-ubuntu-x64-v4.2.6.AppImage" \
-            -o "$APPIMAGE"
-          echo '6711ef2d81ff98e2f6b95737d733c386de259c7a44303d84b2894772779ba641  '"$APPIMAGE" | sha256sum -c -
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Invalid release tag' >&2; exit 1; }
+          ASSET="QtScrcpy-ubuntu-x64-${RELEASE_TAG}.AppImage"
+          APPIMAGE="$RUNNER_TEMP/$ASSET"
+          DIGEST=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" | \
+            jq -r --arg name "$ASSET" '.assets[] | select(.name == $name) | .digest')
+          [[ "$DIGEST" == sha256:* ]] || { echo 'Release asset digest unavailable' >&2; exit 1; }
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --output "$APPIMAGE"
+          echo "${DIGEST#sha256:}  $APPIMAGE" | sha256sum -c -
           chmod +x "$APPIMAGE"
           cd "$RUNNER_TEMP"
           "$APPIMAGE" --appimage-extract >/dev/null
@@ -160,7 +193,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: qtscrcpy-android-camera-e2e-v4.2.6
+          name: qtscrcpy-android-camera-e2e
           path: |
             ${{ runner.temp }}/qtscrcpy-camera-e2e/result.json
             ${{ runner.temp }}/qtscrcpy-camera-e2e/camera-probe.csv

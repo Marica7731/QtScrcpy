@@ -235,8 +235,9 @@ void VideoFrameDecoder::openVideo(const QString &path)
         return;
     }
 
-    AVCodec *decoder = nullptr;
-    state->streamIndex = av_find_best_stream(state->format, AVMEDIA_TYPE_VIDEO, -1, -1, &decoder, 0);
+    state->streamIndex = av_find_best_stream(state->format, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+    const AVCodec *decoder = state->streamIndex < 0 ? nullptr :
+        avcodec_find_decoder(state->format->streams[state->streamIndex]->codecpar->codec_id);
     if (state->streamIndex < 0 || !decoder) {
         delete state;
         emit frameReady(QImage(), 0, videoFormText("The selected file has no decodable video stream"));
