@@ -184,7 +184,7 @@ jobs:
             --adb "$ANDROID_HOME/platform-tools/adb" \
             --camera-cli "$CAMERA_CLI" \
             --sdk-root "$ANDROID_HOME" \
-            --video tests/fixtures/clipboard-camera-loop.mp4 \
+            --video tests/fixtures/clipboard-camera-motion.mp4 \
             --probe-apk "$CAMERA_PROBE_APK" \
             --emulator-log "$RUNNER_TEMP/qtscrcpy-emulator.log" \
             --work-dir "$RUNNER_TEMP/qtscrcpy-camera-e2e" \
