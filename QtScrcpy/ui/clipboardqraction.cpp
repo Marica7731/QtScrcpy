@@ -8,7 +8,6 @@
 #include <QUuid>
 
 #include "clipboardqrscanner.h"
-#include "../QtScrcpyCore/src/adb/adbprocessimpl.h"
 
 namespace
 {
@@ -17,11 +16,6 @@ QString videoFormText(const char *source)
     return QCoreApplication::translate("VideoForm", source);
 }
 } // namespace
-
-ClipboardQrAction::ClipboardQrAction(QObject *parent)
-    : ClipboardQrAction(QString(), parent)
-{
-}
 
 ClipboardQrAction::ClipboardQrAction(const QString &adbPath, QObject *parent)
     : QObject(parent), m_adbPath(adbPath), m_timeout(this)
@@ -56,6 +50,11 @@ void ClipboardQrAction::scanAndOpen(const QImage &image, const QString &serial)
         return;
     }
 
+    if (m_adbPath.trimmed().isEmpty()) {
+        emit finished(false, videoFormText("ADB executable path is not configured"));
+        return;
+    }
+
     if (serial.trimmed().isEmpty()) {
         emit finished(false, videoFormText("No connected device is available"));
         return;
@@ -83,13 +82,9 @@ void ClipboardQrAction::startAdbShell(Stage stage, const QString &command, const
     m_standardOutput.clear();
     m_errorOutput.clear();
 
-    QString adbPath = m_adbPath;
-    if (adbPath.isEmpty()) {
-        adbPath = AdbProcessImpl::getAdbPath();
-    }
     QStringList arguments;
     arguments << QStringLiteral("-s") << m_serial << QStringLiteral("shell") << command;
-    m_process.start(adbPath, arguments);
+    m_process.start(m_adbPath, arguments);
     m_timeout.start(stage == Stage::SaveImage ? 45000 : 20000);
 }
 

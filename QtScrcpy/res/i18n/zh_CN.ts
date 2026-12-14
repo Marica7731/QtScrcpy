@@ -448,6 +448,7 @@
     <message><source>No QR code found in the clipboard image</source><translation>剪贴板图片中未识别到二维码</translation></message>
     <message><source>More than one QR code found; use an image with one QR code</source><translation>识别到多个二维码，请使用只包含一个二维码的图片</translation></message>
     <message><source>No connected device is available</source><translation>没有可用的已连接设备</translation></message>
+    <message><source>ADB executable path is not configured</source><translation>未配置 ADB 可执行文件路径</translation></message>
     <message><source>Could not encode the QR image for the phone</source><translation>无法为手机生成二维码图片</translation></message>
     <message><source>The QR image is too large to send to the phone</source><translation>二维码图片过大，无法发送到手机</translation></message>
     <message><source>Could not verify the QR image saved on the phone</source><translation>无法校验保存到手机的二维码图片</translation></message>

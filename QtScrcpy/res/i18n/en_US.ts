@@ -448,6 +448,7 @@
     <message><source>No QR code found in the clipboard image</source><translation>No QR code found in the clipboard image</translation></message>
     <message><source>More than one QR code found; use an image with one QR code</source><translation>More than one QR code found; use an image with one QR code</translation></message>
     <message><source>No connected device is available</source><translation>No connected device is available</translation></message>
+    <message><source>ADB executable path is not configured</source><translation>ADB executable path is not configured</translation></message>
     <message><source>Could not encode the QR image for the phone</source><translation>Could not encode the QR image for the phone</translation></message>
     <message><source>The QR image is too large to send to the phone</source><translation>The QR image is too large to send to the phone</translation></message>
     <message><source>Could not verify the QR image saved on the phone</source><translation>Could not verify the QR image saved on the phone</translation></message>

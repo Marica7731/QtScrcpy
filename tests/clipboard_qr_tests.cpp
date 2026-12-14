@@ -193,6 +193,12 @@ int runTests()
                       QStringLiteral("'https://example.com/a'\\''b; touch /tmp/x'"),
                   "quotes shell metacharacters and apostrophes");
 
+    ClipboardQrAction missingAdbAction{QString()};
+    const ActionResult missingAdbResult = runAction(missingAdbAction, urlImage, QStringLiteral("test-device"));
+    ok &= require(missingAdbResult.completed && !missingAdbResult.success &&
+                      missingAdbResult.message.contains(QStringLiteral("ADB executable path")),
+                  "reports a missing ADB executable before starting a process");
+
     QTemporaryDir temporaryDirectory;
     ok &= require(temporaryDirectory.isValid(), "creates the fake adb test directory");
     if (!temporaryDirectory.isValid()) {
@@ -246,7 +252,7 @@ int runTests()
     qunsetenv("QT_SCRCPY_FAKE_ADB_LOG");
     qunsetenv("QT_SCRCPY_FAKE_ADB_MODE");
     if (ok) {
-        std::cout << "QtScrcpy QR tests passed (20 assertions).\n";
+        std::cout << "QtScrcpy QR tests passed (21 assertions).\n";
         return 0;
     }
     return 1;

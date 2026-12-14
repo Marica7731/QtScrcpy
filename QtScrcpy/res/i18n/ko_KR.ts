@@ -448,6 +448,7 @@
     <message><source>No QR code found in the clipboard image</source><translation>클립보드 이미지에서 QR 코드를 찾지 못했습니다</translation></message>
     <message><source>More than one QR code found; use an image with one QR code</source><translation>QR 코드가 여러 개 있습니다. 하나만 포함된 이미지를 사용하세요</translation></message>
     <message><source>No connected device is available</source><translation>연결된 기기를 사용할 수 없습니다</translation></message>
+    <message><source>ADB executable path is not configured</source><translation>ADB 실행 파일 경로가 설정되지 않았습니다</translation></message>
     <message><source>Could not encode the QR image for the phone</source><translation>휴대폰용 QR 이미지를 인코딩할 수 없습니다</translation></message>
     <message><source>The QR image is too large to send to the phone</source><translation>QR 이미지가 너무 커서 휴대폰으로 보낼 수 없습니다</translation></message>
     <message><source>Could not verify the QR image saved on the phone</source><translation>휴대폰에 저장된 QR 이미지를 확인할 수 없습니다</translation></message>

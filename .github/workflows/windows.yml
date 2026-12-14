@@ -102,9 +102,9 @@ jobs:
           & $qtDeploy --compiler-runtime --dir $deployDir --no-translations $testExe
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed with exit code $LASTEXITCODE" }
           $testDir = Split-Path -Parent $testExe
-          $msvcRuntime = Get-ChildItem -LiteralPath $testDir -File | Where-Object { $_.Name -match '^(vcruntime|msvcp|concrt).*\.dll$' }
-          if (-not $msvcRuntime) { throw "MSVC runtime DLLs were not deployed beside the tested executable: $testDir" }
-          Copy-Item -LiteralPath $msvcRuntime.FullName -Destination $deployDir -Force
+          $testRuntime = Get-ChildItem -LiteralPath $testDir -File -Filter '*.dll'
+          if (-not $testRuntime) { throw "Runtime DLLs were not deployed beside the tested executable: $testDir" }
+          Copy-Item -LiteralPath $testRuntime.FullName -Destination $deployDir -Force
           Copy-Item -LiteralPath $testExe -Destination $deployDir
           $smokeZip = Join-Path $env:GITHUB_WORKSPACE 'ci/build/QtScrcpyQrDeviceSmoke.zip'
           Compress-Archive -Path (Join-Path $deployDir '*') -DestinationPath $smokeZip -Force

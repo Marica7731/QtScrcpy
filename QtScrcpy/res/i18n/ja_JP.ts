@@ -448,6 +448,7 @@
     <message><source>No QR code found in the clipboard image</source><translation>クリップボード画像にQRコードが見つかりません</translation></message>
     <message><source>More than one QR code found; use an image with one QR code</source><translation>複数のQRコードが見つかりました。1つだけ含む画像を使用してください</translation></message>
     <message><source>No connected device is available</source><translation>接続済みのデバイスがありません</translation></message>
+    <message><source>ADB executable path is not configured</source><translation>ADB 実行ファイルのパスが設定されていません</translation></message>
     <message><source>Could not encode the QR image for the phone</source><translation>スマートフォン用のQR画像をエンコードできません</translation></message>
     <message><source>The QR image is too large to send to the phone</source><translation>QR画像が大きすぎてスマートフォンに送信できません</translation></message>
     <message><source>Could not verify the QR image saved on the phone</source><translation>スマートフォンに保存したQR画像を確認できません</translation></message>

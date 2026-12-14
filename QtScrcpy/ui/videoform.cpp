@@ -32,6 +32,7 @@
 #include "mousetap/mousetap.h"
 #include "ui_videoform.h"
 #include "videoform.h"
+#include "../QtScrcpyCore/src/adb/adbprocessimpl.h"
 
 #ifdef Q_OS_MACOS
 #include "metalvideowindow.h"
@@ -523,7 +524,7 @@ void VideoForm::installShortcut()
                 image = qvariant_cast<QPixmap>(imageData).toImage();
             }
             if (!m_clipboardQrAction) {
-                m_clipboardQrAction = new ClipboardQrAction(this);
+                m_clipboardQrAction = new ClipboardQrAction(AdbProcessImpl::getAdbPath(), this);
                 connect(m_clipboardQrAction, &ClipboardQrAction::finished, this,
                         [this](bool, const QString &message) {
                     QToolTip::showText(QCursor::pos(), message, this, QRect(), 4000);

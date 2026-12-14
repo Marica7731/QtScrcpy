@@ -11,8 +11,7 @@ class ClipboardQrAction : public QObject
 {
     Q_OBJECT
 public:
-    explicit ClipboardQrAction(QObject *parent = nullptr);
-    ClipboardQrAction(const QString &adbPath, QObject *parent = nullptr);
+    explicit ClipboardQrAction(const QString &adbPath, QObject *parent = nullptr);
 
     void scanAndOpen(const QImage &image, const QString &serial);
 

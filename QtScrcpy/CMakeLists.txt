@@ -455,7 +455,7 @@ add_library(QtScrcpyQr STATIC
 )
 target_include_directories(QtScrcpyQr PRIVATE ui)
 target_link_libraries(QtScrcpyQr
-    PUBLIC Qt${QT_DESIRED_VERSION}::Core Qt${QT_DESIRED_VERSION}::Gui QtScrcpyCore
+    PUBLIC Qt${QT_DESIRED_VERSION}::Core Qt${QT_DESIRED_VERSION}::Gui
     PRIVATE ZXing
 )
 if(MSVC)
