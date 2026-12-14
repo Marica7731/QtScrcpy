@@ -16,6 +16,7 @@ echo ENV_QT_PATH %ENV_QT_PATH%
 
 :: 获取脚本绝对路径
 set script_path=%~dp0
+for %%I in ("%~dp0check_qr_test_runtime.ps1") do set "qr_runtime_check_script=%%~fI"
 :: 进入脚本所在目录,因为这会影响脚本中执行的程序的工作目录
 set old_cd=%cd%
 cd /d %~dp0
@@ -147,7 +148,7 @@ if not %errorlevel%==0 (
 )
 echo "QR test runtime directory: %qr_test_dir%"
 dir /s /b "%qr_test_dir%"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_qr_test_runtime.ps1" -RuntimeDirectory "%qr_test_dir%" -Executable "%qr_test_exe%"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%qr_runtime_check_script%" -RuntimeDirectory "%qr_test_dir%" -Executable "%qr_test_exe%"
 if not %errorlevel%==0 (
     echo "QR test runtime has unresolved imports"
     goto return
