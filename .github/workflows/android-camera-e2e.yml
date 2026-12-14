@@ -1,0 +1,135 @@
+name: Android Emulator Camera E2E
+
+on:
+  workflow_dispatch:
+
+jobs:
+  virtual-camera:
+    name: Verify released video frames in Camera2 preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test Camera2 probe output parsing
+        shell: bash
+        run: python3 -B -m unittest discover -s tests/android_camera_e2e -p 'test_runner.py' -v
+
+      - name: Cache Android Emulator and API 35 system image
+        id: android-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/emulator
+            /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64
+          key: android-camera-e2e-api35-x86_64-r1
+
+      - name: Install Android Emulator packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
+            "emulator" \
+            "system-images;android-35;google_apis;x86_64"
+          mkdir -p "$HOME/.android"
+          printf 'no\n' | "$AVDMANAGER" --sdk_root="$ANDROID_HOME" create avd \
+            --name qtscrcpy-camera-e2e \
+            --package "system-images;android-35;google_apis;x86_64" \
+            --device pixel_2 \
+            --force
+          AVD_CONFIG="$HOME/.android/avd/qtscrcpy-camera-e2e.avd/config.ini"
+          grep -q '^hw.camera.back=' "$AVD_CONFIG" || printf '\nhw.camera.back=virtualscene\n' >> "$AVD_CONFIG"
+          grep -q '^hw.camera.front=' "$AVD_CONFIG" || printf 'hw.camera.front=emulated\n' >> "$AVD_CONFIG"
+
+      - name: Start headless AVD
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/platform-tools/adb" start-server
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          "$ANDROID_HOME/emulator/emulator" \
+            -avd qtscrcpy-camera-e2e \
+            -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
+            -gpu swiftshader_indirect \
+            -camera-back virtualscene -camera-front emulated \
+            > "$RUNNER_TEMP/qtscrcpy-emulator.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/qtscrcpy-emulator.pid"
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" wait-for-device
+          for attempt in $(seq 1 240); do
+            booted=$("$ADB" -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if [[ "$booted" == "1" ]]; then
+              "$ADB" -s emulator-5554 shell getprop ro.kernel.qemu
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/qtscrcpy-emulator.log"
+          echo "Android Emulator did not boot within 8 minutes" >&2
+          exit 1
+
+      - name: Download and verify QtScrcpy v4.2.6 Linux package
+        shell: bash
+        run: |
+          set -euo pipefail
+          APPIMAGE="$RUNNER_TEMP/QtScrcpy-ubuntu-x64-v4.2.6.AppImage"
+          curl -fL --retry 3 \
+            "https://github.com/Marica7731/QtScrcpy/releases/download/v4.2.6/QtScrcpy-ubuntu-x64-v4.2.6.AppImage" \
+            -o "$APPIMAGE"
+          echo '6711ef2d81ff98e2f6b95737d733c386de259c7a44303d84b2894772779ba641  '"$APPIMAGE" | sha256sum -c -
+          chmod +x "$APPIMAGE"
+          cd "$RUNNER_TEMP"
+          "$APPIMAGE" --appimage-extract >/dev/null
+          CAMERA_CLI="$RUNNER_TEMP/squashfs-root/usr/bin/QtScrcpyCameraInput"
+          test -x "$CAMERA_CLI"
+          echo "CAMERA_CLI=$CAMERA_CLI" >> "$GITHUB_ENV"
+          if [[ -d "$RUNNER_TEMP/squashfs-root/usr/plugins" ]]; then
+            echo "QT_PLUGIN_PATH=$RUNNER_TEMP/squashfs-root/usr/plugins" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build disposable Camera2 probe APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tests/android_camera_e2e/build_probe_apk.sh \
+            "$ANDROID_HOME" "$RUNNER_TEMP/qtscrcpy-camera-probe"
+          echo "CAMERA_PROBE_APK=$RUNNER_TEMP/qtscrcpy-camera-probe/QtScrcpyCameraProbe.apk" >> "$GITHUB_ENV"
+
+      - name: Verify video changes Android Emulator Camera2 frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/android_camera_e2e/run_camera_scene_e2e.py \
+            --adb "$ANDROID_HOME/platform-tools/adb" \
+            --camera-cli "$CAMERA_CLI" \
+            --sdk-root "$ANDROID_HOME" \
+            --video tests/fixtures/clipboard-camera-loop.mp4 \
+            --probe-apk "$CAMERA_PROBE_APK" \
+            --work-dir "$RUNNER_TEMP/qtscrcpy-camera-e2e" \
+            --result "$RUNNER_TEMP/qtscrcpy-camera-e2e/result.json"
+
+      - name: Upload emulator E2E evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qtscrcpy-android-camera-e2e-v4.2.6
+          path: |
+            ${{ runner.temp }}/qtscrcpy-camera-e2e/result.json
+            ${{ runner.temp }}/qtscrcpy-camera-e2e/camera-probe.csv
+            ${{ runner.temp }}/qtscrcpy-emulator.log
+          if-no-files-found: warn
+
+      - name: Stop headless AVD
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/qtscrcpy-emulator.pid" ]]; then
+            kill "$(cat "$RUNNER_TEMP/qtscrcpy-emulator.pid")" 2>/dev/null || true
+          fi
+          "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 emu kill 2>/dev/null || true
