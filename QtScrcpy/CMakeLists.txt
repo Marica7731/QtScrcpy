@@ -425,17 +425,20 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(QtScrcpyCameraScene PUBLIC Threads::Threads)
 endif()
 
-set(QC_CAMERA_FFMPEG_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/ffmpeg/include")
-target_include_directories(QtScrcpyCameraScene PRIVATE "${QC_CAMERA_FFMPEG_INCLUDE}")
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-    set(QC_CAMERA_FFMPEG_LIB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/ffmpeg/lib/${QC_CPU_ARCH}")
-    target_link_directories(QtScrcpyCameraScene PUBLIC "${QC_CAMERA_FFMPEG_LIB_PATH}")
-    target_link_libraries(QtScrcpyCameraScene PUBLIC avformat avcodec avutil swscale)
+    # The bundled Windows FFmpeg build only includes the raw H.264 demuxer.
+    # Media Foundation provides the container demuxers needed for common files
+    # such as MP4 without shipping a second FFmpeg build.
+    target_link_libraries(QtScrcpyCameraScene PUBLIC mfplat mfreadwrite mfuuid ole32)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    set(QC_CAMERA_FFMPEG_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/ffmpeg/include")
+    target_include_directories(QtScrcpyCameraScene PRIVATE "${QC_CAMERA_FFMPEG_INCLUDE}")
     set(QC_CAMERA_FFMPEG_LIB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/ffmpeg/lib/${QC_CPU_ARCH}")
     target_link_directories(QtScrcpyCameraScene PUBLIC "${QC_CAMERA_FFMPEG_LIB_PATH}")
     target_link_libraries(QtScrcpyCameraScene PUBLIC avformat.58 avcodec.58 avutil.56 swscale.5)
 else()
+    set(QC_CAMERA_FFMPEG_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/ffmpeg/include")
+    target_include_directories(QtScrcpyCameraScene PRIVATE "${QC_CAMERA_FFMPEG_INCLUDE}")
     set(QC_CAMERA_FFMPEG_LIB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/ffmpeg/lib")
     target_link_directories(QtScrcpyCameraScene PUBLIC "${QC_CAMERA_FFMPEG_LIB_PATH}")
     target_link_libraries(QtScrcpyCameraScene PUBLIC avformat avcodec avutil swscale z)
@@ -456,13 +459,8 @@ set_target_properties(QtScrcpyCameraInput PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${QC_CAMERA_INPUT_OUTPUT_DIR}"
 )
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-    set(QC_CAMERA_INPUT_FFMPEG_BIN_PATH "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/ffmpeg/bin/${QC_CPU_ARCH}")
     set(QC_CAMERA_INPUT_ADB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/adb/win")
     add_custom_command(TARGET QtScrcpyCameraInput POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_INPUT_FFMPEG_BIN_PATH}/avcodec-58.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraInput>"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_INPUT_FFMPEG_BIN_PATH}/avformat-58.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraInput>"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_INPUT_FFMPEG_BIN_PATH}/avutil-56.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraInput>"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_INPUT_FFMPEG_BIN_PATH}/swscale-5.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraInput>"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_INPUT_ADB_PATH}/adb.exe" "$<TARGET_FILE_DIR:QtScrcpyCameraInput>"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_INPUT_ADB_PATH}/AdbWinApi.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraInput>"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_INPUT_ADB_PATH}/AdbWinUsbApi.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraInput>"
@@ -506,13 +504,6 @@ if(QT_SCRCPY_ENABLE_TESTS)
     add_test(NAME QtScrcpyCameraInputHelp COMMAND QtScrcpyCameraInput --help)
 
     if(WIN32)
-        set(QC_CAMERA_TEST_FFMPEG_BIN_PATH "${CMAKE_CURRENT_SOURCE_DIR}/QtScrcpyCore/src/third_party/ffmpeg/bin/${QC_CPU_ARCH}")
-        add_custom_command(TARGET QtScrcpyCameraSceneTests POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_TEST_FFMPEG_BIN_PATH}/avcodec-58.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraSceneTests>"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_TEST_FFMPEG_BIN_PATH}/avformat-58.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraSceneTests>"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_TEST_FFMPEG_BIN_PATH}/avutil-56.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraSceneTests>"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QC_CAMERA_TEST_FFMPEG_BIN_PATH}/swscale-5.dll" "$<TARGET_FILE_DIR:QtScrcpyCameraSceneTests>"
-        )
         set(QC_QT_ROOT_DIR "$ENV{QT_ROOT_DIR}")
         if(QC_QT_ROOT_DIR AND EXISTS "${QC_QT_ROOT_DIR}/bin")
             set(QC_QT_BIN_DIR "${QC_QT_ROOT_DIR}/bin")
