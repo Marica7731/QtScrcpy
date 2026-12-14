@@ -149,6 +149,12 @@ int fakeAdbMain(QCoreApplication &app)
     }
     log.write(QJsonDocument(call).toJson(QJsonDocument::Compact));
     log.write("\n");
+    log.close();
+
+    if (qgetenv("QT_SCRCPY_FAKE_ADB_MODE") == "delay-scene" &&
+        arguments.at(3) == QStringLiteral("virtualscene-image")) {
+        QThread::msleep(2000);
+    }
 
     if (!errorMessage.isEmpty()) {
         std::cerr << errorMessage.toUtf8().constData() << std::endl;
@@ -330,6 +336,37 @@ int runTests()
                       "positions the emulator camera once and leaves it in place during playback");
         ok &= require(temporaryFramesRemoved,
                       "removes retained frame images when the action is destroyed");
+    }
+
+    if (QFileInfo(videoFixture).isFile()) {
+        QFile::remove(fakeAdbLog);
+        qputenv("QT_SCRCPY_FAKE_ADB_MODE", "delay-scene");
+        QString inFlightPath;
+        {
+            ClipboardCameraSceneAction action(QCoreApplication::applicationFilePath());
+            QEventLoop loop;
+            QTimer poll;
+            QObject::connect(&poll, &QTimer::timeout, &loop, [&]() {
+                for (const QJsonObject &call : readCalls(fakeAdbLog)) {
+                    const QJsonArray args = call.value(QStringLiteral("arguments")).toArray();
+                    if (args.size() == 6 && args.at(3).toString() == QStringLiteral("virtualscene-image")) {
+                        inFlightPath = args.last().toString();
+                        action.stopVideoPlayback(false);
+                        loop.quit();
+                        break;
+                    }
+                }
+            });
+            action.setCameraSceneVideo(videoFixture, QStringLiteral("emulator-5554"));
+            poll.start(50);
+            QTimer::singleShot(30000, &loop, &QEventLoop::quit);
+            loop.exec();
+            ok &= require(!inFlightPath.isEmpty() && QFileInfo(inFlightPath).isFile(),
+                          "keeps an in-flight scene PNG after playback is stopped");
+        }
+        ok &= require(!inFlightPath.isEmpty() && !QFileInfo(inFlightPath).exists(),
+                      "cleans up the in-flight PNG when the action is destroyed");
+        qputenv("QT_SCRCPY_FAKE_ADB_MODE", "accept");
     }
 
     const int callsBeforePhysicalDevice = readCalls(fakeAdbLog).size();

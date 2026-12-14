@@ -200,7 +200,9 @@ void ClipboardCameraSceneAction::stopVideoPlayback(bool notify)
         m_process.kill();
         m_process.waitForFinished(1000);
     }
-    removeSceneImage();
+    // A command may already have reached the emulator when playback is stopped.
+    // Keep its file alive even if the adb process has not returned yet.
+    retainSceneImage();
     if (notify) {
         emit finished(true, videoFormText("Clipboard video playback stopped"));
     }
@@ -408,7 +410,11 @@ void ClipboardCameraSceneAction::complete(bool success, const QString &message)
     if (wasVideoPlayback && m_videoFrameDecoder && m_decoderThread.isRunning()) {
         QMetaObject::invokeMethod(m_videoFrameDecoder, "close", Qt::QueuedConnection);
     }
-    removeSceneImage();
+    if (m_stage == Stage::SetScene) {
+        retainSceneImage();
+    } else {
+        removeSceneImage();
+    }
     emit finished(success, message);
 }
 
